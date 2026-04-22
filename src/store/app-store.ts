@@ -47,6 +47,11 @@ interface AppState {
   updateProject: (id: string, project: Partial<Project>) => void;
   deleteProject: (id: string) => void;
   toggleProjectFavorite: (id: string) => void;
+
+  // Data management
+  exportData: () => string;
+  importData: (jsonString: string) => boolean;
+  clearAllData: () => void;
 }
 
 function generateId(): string {
@@ -172,6 +177,44 @@ export const useAppStore = create<AppState>()(
             p.id === id ? { ...p, isFavorite: !p.isFavorite, updatedAt: now() } : p
           ),
         })),
+
+      // Data management
+      exportData: () => {
+        const state = get();
+        const data = {
+          version: 1,
+          exportedAt: now(),
+          tools: state.tools,
+          notes: state.notes,
+          prompts: state.prompts,
+          projects: state.projects,
+        };
+        return JSON.stringify(data, null, 2);
+      },
+      importData: (jsonString: string) => {
+        try {
+          const data = JSON.parse(jsonString);
+          if (data.version !== 1) return false;
+          if (!data.tools || !data.notes || !data.prompts || !data.projects) return false;
+          set({
+            tools: data.tools,
+            notes: data.notes,
+            prompts: data.prompts,
+            projects: data.projects,
+          });
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      clearAllData: () => {
+        set({
+          tools: [],
+          notes: [],
+          prompts: [],
+          projects: [],
+        });
+      },
     }),
     {
       name: 'vibe-vault-storage',

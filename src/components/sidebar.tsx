@@ -13,6 +13,9 @@ import {
   Sparkles,
   PanelRightClose,
   PanelRightOpen,
+  Download,
+  Upload,
+  Trash2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
@@ -23,6 +26,16 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
@@ -31,6 +44,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { toast } from 'sonner';
 
 interface NavItem {
   id: PageView;
@@ -137,28 +151,251 @@ function SidebarContent({
         </nav>
       </ScrollArea>
 
-      {/* Collapse toggle - desktop only */}
-      <div className="hidden md:block border-t border-border/50 p-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => useAppStore.getState().toggleSidebar()}
-          className={cn(
-            'w-full flex items-center text-muted-foreground hover:text-foreground',
-            collapsed ? 'justify-center h-9' : 'gap-2'
-          )}
-        >
-          {collapsed ? (
-            <PanelRightOpen className="h-4 w-4" />
-          ) : (
-            <>
-              <PanelRightClose className="h-4 w-4" />
-              <span className="text-xs">طي القائمة</span>
-            </>
-          )}
-        </Button>
+      {/* Data management + Collapse toggle - desktop only */}
+      <div className="border-t border-border/50 p-2 flex flex-col gap-1">
+        <DataButtons collapsed={collapsed} />
+        <Separator className="my-1" />
+        <div className="hidden md:block">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => useAppStore.getState().toggleSidebar()}
+            className={cn(
+              'w-full flex items-center text-muted-foreground hover:text-foreground',
+              collapsed ? 'justify-center h-9' : 'gap-2'
+            )}
+          >
+            {collapsed ? (
+              <PanelRightOpen className="h-4 w-4" />
+            ) : (
+              <>
+                <PanelRightClose className="h-4 w-4" />
+                <span className="text-xs">طي القائمة</span>
+              </>
+            )}
+          </Button>
+        </div>
       </div>
     </div>
+  );
+}
+
+function DataButtons({ collapsed }: { collapsed: boolean }) {
+  const { exportData, importData, clearAllData, tools, notes, prompts, projects } = useAppStore();
+  const [showClearDialog, setShowClearDialog] = useState(false);
+  const [showMergeDialog, setShowMergeDialog] = useState(false);
+  const [pendingImportData, setPendingImportData] = useState<string | null>(null);
+  const totalItems = tools.length + notes.length + prompts.length + projects.length;
+
+  const handleExport = () => {
+    const json = exportData();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const date = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `vibe-vault-backup-${date}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast.success('تم تصدير البيانات بنجاح');
+  };
+
+  const handleImportClick = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      try {
+        const parsed = JSON.parse(text);
+        if (parsed.version !== 1) {
+          toast.error('ملف غير صالح - إصدار غير مدعوم');
+          return;
+        }
+        setPendingImportData(text);
+        setShowMergeDialog(true);
+      } catch {
+        toast.error('ملف غير صالح - تأكد من اختيار ملف JSON صحيح');
+      }
+    };
+    input.click();
+  };
+
+  const confirmImport = (merge: boolean) => {
+    if (!pendingImportData) return;
+    if (merge) {
+      try {
+        const data = JSON.parse(pendingImportData);
+        const state = useAppStore.getState();
+        const merged = {
+          tools: [...state.tools, ...data.tools],
+          notes: [...state.notes, ...data.notes],
+          prompts: [...state.prompts, ...data.prompts],
+          projects: [...state.projects, ...data.projects],
+        };
+        const mergedJson = JSON.stringify({ ...data, ...merged });
+        const success = state.importData(mergedJson);
+        if (success) {
+          toast.success(`تم دمج البيانات بنجاح (${data.tools.length + data.notes.length + data.prompts.length + data.projects.length} عنصر)`);
+        }
+      } catch {
+        toast.error('حدث خطأ أثناء دمج البيانات');
+      }
+    } else {
+      const success = importData(pendingImportData);
+      if (success) {
+        toast.success('تم استيراد البيانات بنجاح');
+      } else {
+        toast.error('فشل استيراد البيانات - تحقق من الملف');
+      }
+    }
+    setShowMergeDialog(false);
+    setPendingImportData(null);
+  };
+
+  const confirmClear = () => {
+    clearAllData();
+    setShowClearDialog(false);
+    toast.success('تم حذف جميع البيانات');
+  };
+
+  const btnClass = cn(
+    'w-full flex items-center text-muted-foreground hover:text-foreground',
+    collapsed ? 'justify-center h-9' : 'gap-2'
+  );
+
+  if (collapsed) {
+    return (
+      <>
+        <Tooltip delayDuration={0}>
+          <TooltipTrigger asChild>
+            <Button variant="ghost" size="sm" className={btnClass} onClick={handleExport}>
+              <Download className="h-4 w-4" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="left" sideOffset={8}>تصدير البيانات</TooltipContent>
+        </Tooltip>
+        <Tooltip delayDuration={0}>
+          <TooltipTrigger asChild>
+            <Button variant="ghost" size="sm" className={btnClass} onClick={handleImportClick}>
+              <Upload className="h-4 w-4" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="left" sideOffset={8}>استيراد البيانات</TooltipContent>
+        </Tooltip>
+        {totalItems > 0 && (
+          <Tooltip delayDuration={0}>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="sm" className={cn(btnClass, 'text-destructive hover:text-destructive')} onClick={() => setShowClearDialog(true)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="left" sideOffset={8}>حذف جميع البيانات</TooltipContent>
+          </Tooltip>
+        )}
+
+        {/* Clear confirmation dialog */}
+        <AlertDialog open={showClearDialog} onOpenChange={setShowClearDialog}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>حذف جميع البيانات</AlertDialogTitle>
+              <AlertDialogDescription>
+                هل أنت متأكد من حذف جميع البيانات؟ سيتم حذف جميع الأدوات والملاحظات والمطالبات والمشاريع بشكل نهائي ولا يمكن التراجع.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>إلغاء</AlertDialogCancel>
+              <AlertDialogAction onClick={confirmClear} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                حذف الكل
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        {/* Merge dialog */}
+        <AlertDialog open={showMergeDialog} onOpenChange={setShowMergeDialog}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>استيراد البيانات</AlertDialogTitle>
+              <AlertDialogDescription>
+                هل تريد دمج البيانات المستوردة مع البيانات الحالية، أم استبدالها بالكامل؟
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="flex-col gap-2 sm:flex-row">
+              <AlertDialogCancel>إلغاء</AlertDialogCancel>
+              <AlertDialogAction onClick={() => confirmImport(true)}>
+                دمج البيانات
+              </AlertDialogAction>
+              <AlertDialogAction onClick={() => confirmImport(false)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                استبدال بالكامل
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Button variant="ghost" size="sm" className={btnClass} onClick={handleExport}>
+        <Download className="h-4 w-4" />
+        <span className="text-xs">تصدير البيانات</span>
+      </Button>
+      <Button variant="ghost" size="sm" className={btnClass} onClick={handleImportClick}>
+        <Upload className="h-4 w-4" />
+        <span className="text-xs">استيراد البيانات</span>
+      </Button>
+      {totalItems > 0 && (
+        <Button variant="ghost" size="sm" className={cn(btnClass, 'text-destructive hover:text-destructive')} onClick={() => setShowClearDialog(true)}>
+          <Trash2 className="h-4 w-4" />
+          <span className="text-xs">حذف الكل</span>
+        </Button>
+      )}
+
+      {/* Clear confirmation dialog */}
+      <AlertDialog open={showClearDialog} onOpenChange={setShowClearDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>حذف جميع البيانات</AlertDialogTitle>
+            <AlertDialogDescription>
+              هل أنت متأكد من حذف جميع البيانات؟ سيتم حذف جميع الأدوات والملاحظات والمطالبات والمشاريع بشكل نهائي ولا يمكن التراجع.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>إلغاء</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmClear} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              حذف الكل
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Merge dialog */}
+      <AlertDialog open={showMergeDialog} onOpenChange={setShowMergeDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>استيراد البيانات</AlertDialogTitle>
+            <AlertDialogDescription>
+              هل تريد دمج البيانات المستوردة مع البيانات الحالية، أم استبدالها بالكامل؟
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-col gap-2 sm:flex-row">
+            <AlertDialogCancel>إلغاء</AlertDialogCancel>
+            <AlertDialogAction onClick={() => confirmImport(true)}>
+              دمج البيانات
+            </AlertDialogAction>
+            <AlertDialogAction onClick={() => confirmImport(false)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              استبدال بالكامل
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
 
