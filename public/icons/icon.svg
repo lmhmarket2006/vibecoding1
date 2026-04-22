@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a0533"/>
+      <stop offset="50%" stop-color="#2d1155"/>
+      <stop offset="100%" stop-color="#0f0a1a"/>
+    </linearGradient>
+    <linearGradient id="dd1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="dd2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c4b5fd"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="inner-shadow">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+    <!-- Rounded rect clip -->
+    <clipPath id="round-clip">
+      <rect x="24" y="24" width="464" height="464" rx="96" ry="96"/>
+    </clipPath>
+  </defs>
+
+  <!-- Background -->
+  <rect width="512" height="512" rx="96" ry="96" fill="url(#bg)"/>
+
+  <!-- Subtle grid pattern -->
+  <g clip-path="url(#round-clip)" opacity="0.06">
+    <line x1="128" y1="24" x2="128" y2="488" stroke="#a78bfa" stroke-width="1"/>
+    <line x1="192" y1="24" x2="192" y2="488" stroke="#a78bfa" stroke-width="1"/>
+    <line x1="256" y1="24" x2="256" y2="488" stroke="#a78bfa" stroke-width="1"/>
+    <line x1="320" y1="24" x2="320" y2="488" stroke="#a78bfa" stroke-width="1"/>
+    <line x1="384" y1="24" x2="384" y2="488" stroke="#a78bfa" stroke-width="1"/>
+    <line x1="24" y1="128" x2="488" y2="128" stroke="#a78bfa" stroke-width="1"/>
+    <line x1="24" y1="192" x2="488" y2="192" stroke="#a78bfa" stroke-width="1"/>
+    <line x1="24" y1="256" x2="488" y2="256" stroke="#a78bfa" stroke-width="1"/>
+    <line x1="24" y1="320" x2="488" y2="320" stroke="#a78bfa" stroke-width="1"/>
+    <line x1="24" y1="384" x2="488" y2="384" stroke="#a78bfa" stroke-width="1"/>
+  </g>
+
+  <!-- Glow circle behind monogram -->
+  <circle cx="256" cy="256" r="130" fill="#7c3aed" opacity="0.12" filter="url(#glow)"/>
+
+  <!-- First "D" - left -->
+  <g filter="url(#inner-shadow)">
+    <path d="M 120 170 L 120 342 L 195 342 C 245 342 278 310 278 256 C 278 202 245 170 195 170 Z M 165 210 L 190 210 C 218 210 233 227 233 256 C 233 285 218 302 190 302 L 165 302 Z"
+          fill="url(#dd1)" opacity="0.95"/>
+  </g>
+
+  <!-- Second "D" - right, slightly offset for depth -->
+  <g filter="url(#inner-shadow)">
+    <path d="M 220 170 L 220 342 L 295 342 C 345 342 378 310 378 256 C 378 202 345 170 295 170 Z M 265 210 L 290 210 C 318 210 333 227 333 256 C 333 285 318 302 290 302 L 265 302 Z"
+          fill="url(#dd2)" opacity="0.85"/>
+  </g>
+
+  <!-- Accent dot / terminal cursor -->
+  <rect x="370" y="326" width="18" height="18" rx="4" fill="#a78bfa" opacity="0.8" filter="url(#glow)"/>
+
+  <!-- Top-right code brackets accent -->
+  <text x="410" y="145" font-family="monospace" font-size="36" fill="#7c3aed" opacity="0.4">&lt;/&gt;</text>
+</svg>
