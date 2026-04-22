@@ -8,6 +8,8 @@ import {
   MessageSquareText,
   StickyNote,
   FolderKanban,
+  Code2,
+  Lightbulb,
 } from 'lucide-react';
 import { useAppStore } from '@/store/app-store';
 import type { PageView } from '@/types';
@@ -15,7 +17,7 @@ import { Badge } from '@/components/ui/badge';
 
 interface FavoriteUnifiedItem {
   id: string;
-  type: 'tool' | 'note' | 'prompt' | 'project';
+  type: 'tool' | 'note' | 'prompt' | 'project' | 'code' | 'tip';
   title: string;
   description: string;
   tags: string[];
@@ -50,10 +52,22 @@ const TYPE_CONFIG: Record<
     badgeClass: 'bg-sky-500/15 text-sky-400 border-sky-500/20',
     gradientIcon: 'from-sky-500/20 to-sky-500/5 text-sky-400',
   },
+  code: {
+    label: 'كود',
+    icon: <Code2 className="h-3.5 w-3.5" />,
+    badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20',
+    gradientIcon: 'from-emerald-500/20 to-emerald-500/5 text-emerald-400',
+  },
+  tip: {
+    label: 'نصيحة',
+    icon: <Lightbulb className="h-3.5 w-3.5" />,
+    badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/20',
+    gradientIcon: 'from-amber-500/20 to-amber-500/5 text-amber-400',
+  },
 };
 
 export function FavoritesPage() {
-  const { tools, notes, prompts, projects, navigateTo } = useAppStore();
+  const { tools, notes, prompts, projects, codes, tips, navigateTo } = useAppStore();
 
   const favorites = useMemo<FavoriteUnifiedItem[]>(() => {
     const items: FavoriteUnifiedItem[] = [];
@@ -110,12 +124,38 @@ export function FavoritesPage() {
         })
       );
 
-    // Sort by type grouping: tools, notes, prompts, projects
-    const typeOrder = { tool: 0, note: 1, prompt: 2, project: 3 };
+    codes
+      .filter((c) => c.isFavorite)
+      .forEach((c) =>
+        items.push({
+          id: c.id,
+          type: 'code',
+          title: c.title,
+          description: c.description,
+          tags: c.tags,
+          detailPage: 'code-detail',
+        })
+      );
+
+    tips
+      .filter((t) => t.isFavorite)
+      .forEach((t) =>
+        items.push({
+          id: t.id,
+          type: 'tip',
+          title: t.title,
+          description: t.content.slice(0, 100),
+          tags: [],
+          detailPage: 'tip-detail',
+        })
+      );
+
+    // Sort by type grouping: tools, notes, prompts, projects, codes, tips
+    const typeOrder = { tool: 0, note: 1, prompt: 2, project: 3, code: 4, tip: 5 };
     items.sort((a, b) => typeOrder[a.type] - typeOrder[b.type]);
 
     return items;
-  }, [tools, notes, prompts, projects]);
+  }, [tools, notes, prompts, projects, codes, tips]);
 
   // Group by type for section headers
   const grouped = useMemo(() => {
@@ -140,7 +180,7 @@ export function FavoritesPage() {
           المفضلات
         </h1>
         <p className="text-muted-foreground text-sm mt-1">
-          جميع العناصر المفضلة من أدوات ومطالبات وملاحظات ومشاريع
+          جميع العناصر المفضلة من أدوات ومطالبات وملاحظات ومشاريع وأكواد ونصائح
         </p>
       </div>
 

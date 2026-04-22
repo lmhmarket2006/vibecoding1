@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -15,9 +15,23 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  themeColor: "#7c3aed",
+};
+
 export const metadata: Metadata = {
-  title: "Vibe Vault - AI Developer Dashboard",
-  description: "A modern personal knowledge management system for AI-powered web developers",
+  title: "Dom Dom - مرجع المطور",
+  description: "مرجعك الشخصي الشامل لإدارة الأدوات والأكواد والملاحظات والمطالبات والمشاريع",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Dom Dom",
+  },
   icons: {
     icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
   },
@@ -37,6 +51,11 @@ export default function RootLayout({
           <AppShell />
           <Toaster position="top-center" />
         </ThemeProvider>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js')}`,
+          }}
+        />
       </body>
     </html>
   );

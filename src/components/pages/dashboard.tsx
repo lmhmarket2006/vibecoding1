@@ -10,6 +10,9 @@ import {
   Star,
   Plus,
   Sparkles,
+  Code2,
+  FolderOpen,
+  Lightbulb,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
@@ -22,7 +25,7 @@ interface RecentItem {
   id: string;
   title: string;
   description: string;
-  type: 'tool' | 'note' | 'prompt' | 'project';
+  type: 'tool' | 'note' | 'prompt' | 'project' | 'code' | 'tip';
   pageView: PageView;
   isFavorite: boolean;
   createdAt: string;
@@ -33,6 +36,8 @@ const typeColors = {
   note: 'bg-chart-4/15 text-chart-4 border-chart-4/20',
   prompt: 'bg-chart-3/15 text-chart-3 border-chart-3/20',
   project: 'bg-chart-5/15 text-chart-5 border-chart-5/20',
+  code: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/20',
+  tip: 'bg-amber-500/15 text-amber-500 border-amber-500/20',
 };
 
 const typeLabels: Record<string, string> = {
@@ -40,6 +45,8 @@ const typeLabels: Record<string, string> = {
   note: 'ملاحظة',
   prompt: 'مطلب',
   project: 'مشروع',
+  code: 'كود',
+  tip: 'نصيحة',
 };
 
 const typeIcons: Record<string, React.ElementType> = {
@@ -47,6 +54,8 @@ const typeIcons: Record<string, React.ElementType> = {
   note: FileText,
   prompt: MessageSquare,
   project: FolderKanban,
+  code: Code2,
+  tip: Lightbulb,
 };
 
 const containerVariants = {
@@ -172,11 +181,14 @@ export function DashboardPage() {
     notes,
     prompts,
     projects,
+    codes,
+    files,
+    tips,
     navigateTo,
     setCurrentPage,
   } = useAppStore();
 
-  const hasAnyData = tools.length > 0 || notes.length > 0 || prompts.length > 0 || projects.length > 0;
+  const hasAnyData = tools.length > 0 || notes.length > 0 || prompts.length > 0 || projects.length > 0 || codes.length > 0 || files.length > 0 || tips.length > 0;
 
   // Collect all recent items
   const allRecentItems = useMemo<RecentItem[]>(() => {
@@ -217,12 +229,22 @@ export function DashboardPage() {
         isFavorite: p.isFavorite,
         createdAt: p.createdAt,
       })),
+      ...codes.map((c) => ({
+        id: c.id, title: c.title, description: c.description,
+        type: 'code' as const, pageView: 'code-detail' as PageView,
+        isFavorite: c.isFavorite, createdAt: c.createdAt,
+      })),
+      ...tips.map((t) => ({
+        id: t.id, title: t.title, description: t.content.slice(0, 100),
+        type: 'tip' as const, pageView: 'tip-detail' as PageView,
+        isFavorite: t.isFavorite, createdAt: t.createdAt,
+      })),
     ];
 
     return items.sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
-  }, [tools, notes, prompts, projects]);
+  }, [tools, notes, prompts, projects, codes, tips]);
 
   // Favorites - last 4
   const recentFavorites = useMemo(() => {
@@ -253,9 +275,9 @@ export function DashboardPage() {
             </motion.div>
           </div>
           <div>
-            <h2 className="text-2xl font-bold mb-2 bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">مرحبًا بك في Vibe Vault!</h2>
+            <h2 className="text-2xl font-bold mb-2 bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">مرحبًا بك في Dom Dom!</h2>
             <p className="text-muted-foreground max-w-md">
-              نظامك الشخصي لإدارة الأدوات والملاحظات والمطالبات والمشاريع. ابدأ بإنشاء أول عنصر لك.
+              نظامك الشخصي لإدارة الأدوات والأكواد والملاحظات والمطالبات والمشاريع. كل شيء في مكان واحد.
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-4 mt-2">
@@ -314,7 +336,7 @@ export function DashboardPage() {
       {/* Stats grid */}
       <motion.div
         variants={itemVariants}
-        className="grid grid-cols-2 lg:grid-cols-4 gap-4"
+        className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4"
       >
         <StatCard
           label="عدد الأدوات"
@@ -343,6 +365,20 @@ export function DashboardPage() {
           icon={FolderKanban}
           colorClass="bg-gradient-to-br from-chart-5/20 to-chart-5/5 text-chart-5"
           glowClass="bg-chart-5/30"
+        />
+        <StatCard
+          label="الأكواد"
+          count={codes.length}
+          icon={Code2}
+          colorClass="bg-emerald-500/15 text-emerald-500"
+          glowClass="bg-emerald-500/30"
+        />
+        <StatCard
+          label="النصائح"
+          count={tips.length}
+          icon={Lightbulb}
+          colorClass="bg-amber-500/15 text-amber-500"
+          glowClass="bg-amber-500/30"
         />
       </motion.div>
 
@@ -432,6 +468,16 @@ export function DashboardPage() {
               >
                 <FolderKanban className="h-4 w-4" />
                 إضافة مشروع
+              </Button>
+            </motion.div>
+            <motion.div whileTap={{ scale: 0.97 }}>
+              <Button
+                variant="outline"
+                onClick={() => setCurrentPage('codes')}
+                className="gap-2 glass-card"
+              >
+                <Code2 className="h-4 w-4" />
+                كود جديد
               </Button>
             </motion.div>
           </div>

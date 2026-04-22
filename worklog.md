@@ -258,3 +258,169 @@ Stage Summary:
 - All 7 list pages polished with consistent premium patterns
 - All existing functionality preserved intact
 - Lint passes clean (0 errors)
+
+---
+Task ID: 7
+Agent: main
+Task: Seed data, PWA manifest, service worker, and layout updates
+
+Work Log:
+- Created `/src/lib/seed-data.ts` - Comprehensive seed data function with:
+  - 8 Tools (GitHub, VS Code Web, ChatGPT, Claude, Figma, Vercel, Netlify, Postman)
+  - 5 Notes with HTML content (dev setup, responsive design, React best practices, TypeScript basics, web security)
+  - 6 Prompts (React code writing, code review, testing, SEO, database schema, API docs)
+  - 0 Projects (empty array, user-created)
+  - 5 Code Snippets (custom fetch, useForm hook, debounce, CSS Grid, Next.js middleware)
+  - 0 Files (empty array, user-created)
+  - 8 Tips (keyboard shortcuts, clean code, Git, testing, performance, security, planning, learning)
+  - All text in Arabic, unique IDs with "seed-" prefix, isFavorite: true on 1-2 items per type
+- Created `/public/manifest.json` - PWA manifest with RTL Arabic config, violet theme (#7c3aed), standalone display, app icons
+- Created `/public/sw.js` - Service worker with stale-while-revalidate caching strategy
+- Updated `/src/app/layout.tsx`:
+  - Changed metadata title to "Dom Dom - مرجع المطور"
+  - Changed metadata description to Arabic
+  - Added manifest, themeColor, viewport, appleWebApp metadata
+  - Added service worker registration script tag in body
+
+Stage Summary:
+- 3 new files created, 1 file updated
+- Lint passes clean (0 errors)
+
+---
+Task ID: 8
+Agent: main
+Task: Create codes, code-detail, files, tips, and tip-detail pages
+
+Work Log:
+- Created `/src/components/pages/codes.tsx` — Code snippet manager page:
+  - Header with Code2 icon in bg-primary/10 container + "اكوادي" title
+  - Search input with glass-card style
+  - Filter by language tabs (الكل, JavaScript, TypeScript, CSS, Python, HTML, Other)
+  - Add/edit code dialog with title, language (predefined list + custom), code (monospace Textarea dir="ltr"), description, tags
+  - Code cards in responsive grid (1/2/3 cols) with: language badge, description (line-clamp-2), tags, favorite toggle
+  - Copy code button on each card (clipboard + toast + check icon feedback)
+  - Click card navigates to code-detail page
+  - Edit/Delete with Dialog/AlertDialog confirmation
+  - Empty state with icon and add button
+  - AnimatePresence for card animations, hover-lift and premium-border classes
+- Created `/src/components/pages/code-detail.tsx` — Code detail view page:
+  - Back button to codes page with whileTap
+  - Code title and language badge in header with icon container
+  - Description in glass-card premium-border card
+  - Code display in glass-card with monospace font, dir="ltr", pre-formatted, copy button at top-right
+  - Tags display with tag-badge styling
+  - Edit dialog pre-filled, delete with confirmation
+  - Favorite toggle with whileTap scale animation
+  - Created/Updated timestamps
+  - Staggered fade-in animations (delay 0.05→0.3)
+- Created `/src/components/pages/files.tsx` — Project files manager page:
+  - Header with FolderOpen icon + "ملفات المشاريع" title
+  - Upload area: dashed border drop zone with drag-and-drop + file input button
+  - Reads files as dataURL via FileReader, stores name/type/size/dataUrl
+  - Human-readable file size formatting (bytes, KB, MB)
+  - File type detection and categorization (صور, مستندات, أكواد, أرشيفات, أخرى)
+  - Dynamic file type icon selection (Image, FileText, File, Archive)
+  - File cards with type icon, name, size, description, tags, favorite
+  - Download button (creates blob from dataUrl and triggers download)
+  - Edit dialog for description and tags
+  - Delete with confirmation, search by name, filter by type
+  - Empty state, glass-card, hover-lift, premium-border
+- Created `/src/components/pages/tips.tsx` — Tips and advice page:
+  - Header with Lightbulb icon + "نصائح ومراجع" title
+  - Filter by category tabs (الكل, إنتاجية, كتابة كود, أداء, أمان, تعلم)
+  - Color-coded category badges per category (emerald, blue, amber, red, purple)
+  - Tips displayed as premium cards with: category badge, icon from lucide-react (Keyboard, Code, GitBranch, TestTube, Zap, Shield, Layout, Users, Lightbulb), title, content (line-clamp-3)
+  - Favorite toggle, Add tip dialog with title, content, category (badge selector), icon (Select component)
+  - Edit/Delete with Dialog/AlertDialog
+  - Search by title, empty state
+- Created `/src/components/pages/tip-detail.tsx` — Tip detail view page:
+  - Back button to tips page
+  - Tip title with icon in color-coded glass container
+  - Category badge with per-category colors
+  - Full content in readable glass-card with leading-loose whitespace-pre-wrap
+  - Favorite toggle, Edit/Delete buttons
+  - Staggered fade-in animations, timestamps
+
+Stage Summary:
+- All 5 files created and lint-clean (0 errors)
+- All pages follow existing premium design patterns (glass-card, hover-lift, premium-border, tag-badge)
+- Consistent Arabic RTL text, framer-motion animations, shadcn/ui components
+- Dev server compiles successfully with HTTP 200
+
+---
+Task ID: 9
+Agent: main
+Task: Update favorites and resources pages — add codes/tips to favorites, replace resources with Arabic web dev links
+
+Work Log:
+- Updated `/src/components/pages/favorites.tsx`:
+  - Added `Code2` and `Lightbulb` imports from lucide-react
+  - Extended `FavoriteUnifiedItem` type union to include `'code' | 'tip'`
+  - Added `codes` and `tips` to `useAppStore` destructuring
+  - Added code favorites mapping (title, description, tags, code-detail page)
+  - Added tip favorites mapping (title, content.slice(0, 100), tip-detail page)
+  - Added TYPE_CONFIG entries for code (emerald) and tip (amber) with gradientIcon
+  - Extended typeOrder to include code: 4 and tip: 5
+  - Updated useMemo dependencies to include codes and tips
+  - Updated subtitle description to mention أكواد ونصائح
+- Updated `/src/components/pages/resources.tsx`:
+  - Replaced all resource categories with comprehensive Arabic web dev resources:
+    - أطر عمل الذكاء الاصطناعي (5 resources): OpenAI API, Hugging Face, LangChain, TensorFlow, Stable Diffusion
+    - أدوات التطوير (6 resources): GitHub, VS Code, Stack Overflow, MDN Web Docs, Can I Use, npm
+    - مصادر تعلم (6 resources): freeCodeCamp, Frontend Mentor, JavaScript.info, CSS-Tricks, Roadmap.sh, YouTube Traversy Media
+    - واجهات برمجة (5 resources): RapidAPI, REST API Tutorial, Postman Learning, GraphQL, Stripe API
+  - Each resource displayed as glass-card with bold name, Arabic description, ExternalLink icon, category Badge
+  - Updated imports: removed unused icons (Cpu, Database, Palette, Server, Layers, Workflow, Zap, BarChart3), added Search, FileCode, Layout, CreditCard, Box
+  - Updated subtitle to "مطوري الويب"
+  - All styling preserved (glass-card, hover-lift, premium-border, framer-motion animations)
+
+Stage Summary:
+- 2 files updated, lint passes clean (0 errors)
+- Favorites page now aggregates from 6 data types (tools, notes, prompts, projects, codes, tips)
+- Resources page now features 22 real, useful links for Arabic web developers
+- All existing functionality preserved, consistent premium design patterns maintained
+
+---
+Task ID: 10
+Agent: main
+Task: Rename "Vibe Vault" to "Dom Dom" and integrate new tabs into existing components
+
+Work Log:
+- Updated `/src/components/sidebar.tsx`:
+  - Renamed branding text from "Vibe Vault" to "Dom Dom"
+  - Added new imports: Code2, FolderOpen, Lightbulb
+  - Expanded navItems from 7 to 10 items (added codes, files, tips between existing items)
+  - Updated DataButtons to destructure codes, files, tips from store and include in totalItems
+  - Changed export filename from `vibe-vault-backup` to `dom-dom-backup`
+  - Updated import version check to accept version >= 1 (was strict === 1)
+  - Updated merge logic to include codes, files, tips with null-safe access (|| [])
+  - Updated merge success toast to count all 7 data types with null-safe access
+- Updated `/src/components/app-shell.tsx`:
+  - Added imports for CodesPage, FilesPage, TipsPage, CodeDetailPage, TipDetailPage
+  - Renamed header title from "Vibe Vault" to "Dom Dom"
+  - Added 5 new switch cases: codes, files, tips, code-detail, tip-detail
+- Updated `/src/components/search-dialog.tsx`:
+  - Added Code2, FolderOpen, Lightbulb to imports
+  - Extended SearchResult type to include 'code' | 'tip'
+  - Added typeConfig entries for code (emerald) and tip (amber) with badgeClass
+  - Added codes and tips to useAppStore destructuring
+  - Added codes/tips to "no query" recent items (slice 0,2 each)
+  - Added codeResults and tipResults search filters
+  - Added codes and tips to final results array and grouped results display
+- Updated `/src/components/pages/dashboard.tsx`:
+  - Added Code2, FolderOpen, Lightbulb to imports
+  - Extended RecentItem type to include 'code' | 'tip'
+  - Added code/tip entries to typeColors, typeLabels, typeIcons
+  - Added codes, files, tips to store destructuring and hasAnyData check
+  - Added codes and tips to allRecentItems mapping
+  - Updated stats grid to 6 columns (2/3/6 responsive) with new stat cards for الأكواد and النصائح
+  - Renamed empty state welcome from "Vibe Vault" to "Dom Dom"
+  - Updated empty state description text
+  - Added "كود جديد" quick action button
+
+Stage Summary:
+- 4 files updated, lint passes clean (0 errors)
+- App fully renamed from "Vibe Vault" to "Dom Dom"
+- All new tabs (codes, files, tips) integrated into sidebar, app-shell, search, and dashboard
+- Import/export supports backward-compatible version checking and merging of new data types
+- Dev server compiles successfully

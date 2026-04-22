@@ -15,6 +15,11 @@ import { ToolDetailPage } from '@/components/pages/tool-detail';
 import { NoteDetailPage } from '@/components/pages/note-detail';
 import { PromptDetailPage } from '@/components/pages/prompt-detail';
 import { ProjectDetailPage } from '@/components/pages/project-detail';
+import { CodesPage } from '@/components/pages/codes';
+import { FilesPage } from '@/components/pages/files';
+import { TipsPage } from '@/components/pages/tips';
+import { CodeDetailPage } from '@/components/pages/code-detail';
+import { TipDetailPage } from '@/components/pages/tip-detail';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from 'next-themes';
 import { Sun, Moon, Menu, Search, Sparkles } from 'lucide-react';
@@ -71,6 +76,16 @@ export function AppShell() {
         return <PromptDetailPage />;
       case 'project-detail':
         return <ProjectDetailPage />;
+      case 'codes':
+        return <CodesPage />;
+      case 'files':
+        return <FilesPage />;
+      case 'tips':
+        return <TipsPage />;
+      case 'code-detail':
+        return <CodeDetailPage />;
+      case 'tip-detail':
+        return <TipDetailPage />;
       default:
         return <DashboardPage />;
     }
@@ -112,7 +127,7 @@ export function AppShell() {
 
               <div className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-primary" />
-                <h1 className="text-lg font-semibold hidden sm:block">Vibe Vault</h1>
+                <h1 className="text-lg font-semibold hidden sm:block">Dom Dom</h1>
               </div>
             </div>
 

@@ -2,12 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import {
-  Search,
-  Wrench,
-  FileText,
-  MessageSquare,
-  FolderKanban,
-  X,
+  Search, Wrench, FileText, MessageSquare, FolderKanban, Code2, FolderOpen, Lightbulb, X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
@@ -28,7 +23,7 @@ interface SearchResult {
   id: string;
   title: string;
   description: string;
-  type: 'tool' | 'note' | 'prompt' | 'project';
+  type: 'tool' | 'note' | 'prompt' | 'project' | 'code' | 'tip';
   pageView: PageView;
   typeLabel: string;
   typeIcon: React.ElementType;
@@ -54,6 +49,16 @@ const typeConfig = {
     label: 'مشروع',
     icon: FolderKanban,
     badgeClass: 'bg-chart-5/15 text-chart-5 border-chart-5/20',
+  },
+  code: {
+    label: 'كود',
+    icon: Code2,
+    badgeClass: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/20',
+  },
+  tip: {
+    label: 'نصيحة',
+    icon: Lightbulb,
+    badgeClass: 'bg-amber-500/15 text-amber-500 border-amber-500/20',
   },
 };
 
@@ -118,7 +123,7 @@ function ResultGroup({
 }
 
 export function SearchDialog() {
-  const { searchOpen, setSearchOpen, tools, notes, prompts, projects, navigateTo } =
+  const { searchOpen, setSearchOpen, tools, notes, prompts, projects, codes, tips, navigateTo } =
     useAppStore();
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -176,6 +181,16 @@ export function SearchDialog() {
           pageView: 'project-detail' as PageView,
           typeLabel: typeConfig.project.label,
           typeIcon: typeConfig.project.icon,
+        })),
+        ...codes.slice(0, 2).map((c) => ({
+          id: c.id, title: c.title, description: c.description,
+          type: 'code' as const, pageView: 'code-detail' as PageView,
+          typeLabel: typeConfig.code.label, typeIcon: typeConfig.code.icon,
+        })),
+        ...tips.slice(0, 2).map((t) => ({
+          id: t.id, title: t.title, description: t.content.slice(0, 100),
+          type: 'tip' as const, pageView: 'tip-detail' as PageView,
+          typeLabel: typeConfig.tip.label, typeIcon: typeConfig.tip.icon,
         })),
       ];
       return allItems.slice(0, 8);
@@ -255,11 +270,19 @@ export function SearchDialog() {
         typeIcon: typeConfig.project.icon,
       }));
 
-    return [...toolResults, ...noteResults, ...promptResults, ...projectResults].slice(
+    const codeResults: SearchResult[] = codes
+      .filter((c) => c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q) || c.language.toLowerCase().includes(q) || c.tags.some((tag) => tag.toLowerCase().includes(q)))
+      .map((c) => ({ id: c.id, title: c.title, description: c.description, type: 'code' as const, pageView: 'code-detail' as PageView, typeLabel: typeConfig.code.label, typeIcon: typeConfig.code.icon }));
+
+    const tipResults: SearchResult[] = tips
+      .filter((t) => t.title.toLowerCase().includes(q) || t.content.toLowerCase().includes(q) || t.category.toLowerCase().includes(q))
+      .map((t) => ({ id: t.id, title: t.title, description: t.content.slice(0, 100), type: 'tip' as const, pageView: 'tip-detail' as PageView, typeLabel: typeConfig.tip.label, typeIcon: typeConfig.tip.icon }));
+
+    return [...toolResults, ...noteResults, ...promptResults, ...projectResults, ...codeResults, ...tipResults].slice(
       0,
       20
     );
-  }, [query, tools, notes, prompts, projects]);
+  }, [query, tools, notes, prompts, projects, codes, tips]);
 
   const groupedResults = useMemo(() => {
     const groups: { label: string; items: SearchResult[] }[] = [];
@@ -268,11 +291,15 @@ export function SearchDialog() {
     const noteItems = results.filter((r) => r.type === 'note');
     const promptItems = results.filter((r) => r.type === 'prompt');
     const projectItems = results.filter((r) => r.type === 'project');
+    const codeItems = results.filter((r) => r.type === 'code');
+    const tipItems = results.filter((r) => r.type === 'tip');
 
     if (toolItems.length > 0) groups.push({ label: 'الأدوات', items: toolItems });
     if (noteItems.length > 0) groups.push({ label: 'الملاحظات', items: noteItems });
     if (promptItems.length > 0) groups.push({ label: 'المطالبات', items: promptItems });
     if (projectItems.length > 0) groups.push({ label: 'المشاريع', items: projectItems });
+    if (codeItems.length > 0) groups.push({ label: 'الأكواد', items: codeItems });
+    if (tipItems.length > 0) groups.push({ label: 'النصائح', items: tipItems });
 
     return groups;
   }, [results]);

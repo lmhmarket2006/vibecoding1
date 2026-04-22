@@ -3,19 +3,9 @@
 import { useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  LayoutDashboard,
-  Wrench,
-  FileText,
-  MessageSquare,
-  FolderKanban,
-  Bookmark,
-  Star,
-  Sparkles,
-  PanelRightClose,
-  PanelRightOpen,
-  Download,
-  Upload,
-  Trash2,
+  LayoutDashboard, Wrench, FileText, MessageSquare, FolderKanban,
+  Code2, FolderOpen, Bookmark, Lightbulb, Star, Sparkles,
+  PanelRightClose, PanelRightOpen, Download, Upload, Trash2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
@@ -55,9 +45,12 @@ interface NavItem {
 const navItems: NavItem[] = [
   { id: 'dashboard', label: 'لوحة التحكم', icon: LayoutDashboard },
   { id: 'tools', label: 'الأدوات', icon: Wrench },
+  { id: 'codes', label: 'اكوادي', icon: Code2 },
   { id: 'notes', label: 'الملاحظات', icon: FileText },
   { id: 'prompts', label: 'المطالبات', icon: MessageSquare },
   { id: 'projects', label: 'المشاريع', icon: FolderKanban },
+  { id: 'files', label: 'الملفات', icon: FolderOpen },
+  { id: 'tips', label: 'النصائح', icon: Lightbulb },
   { id: 'resources', label: 'المصادر', icon: Bookmark },
   { id: 'favorites', label: 'المفضلات', icon: Star },
 ];
@@ -91,7 +84,7 @@ function SidebarContent({
               exit={{ opacity: 0, width: 0 }}
               className="text-base font-bold whitespace-nowrap overflow-hidden"
             >
-              Vibe Vault
+              Dom Dom
             </motion.span>
           )}
         </AnimatePresence>
@@ -183,11 +176,11 @@ function SidebarContent({
 }
 
 function DataButtons({ collapsed }: { collapsed: boolean }) {
-  const { exportData, importData, clearAllData, tools, notes, prompts, projects } = useAppStore();
+  const { exportData, importData, clearAllData, tools, notes, prompts, projects, codes, files, tips } = useAppStore();
   const [showClearDialog, setShowClearDialog] = useState(false);
   const [showMergeDialog, setShowMergeDialog] = useState(false);
   const [pendingImportData, setPendingImportData] = useState<string | null>(null);
-  const totalItems = tools.length + notes.length + prompts.length + projects.length;
+  const totalItems = tools.length + notes.length + prompts.length + projects.length + codes.length + files.length + tips.length;
 
   const handleExport = () => {
     const json = exportData();
@@ -196,7 +189,7 @@ function DataButtons({ collapsed }: { collapsed: boolean }) {
     const a = document.createElement('a');
     const date = new Date().toISOString().slice(0, 10);
     a.href = url;
-    a.download = `vibe-vault-backup-${date}.json`;
+    a.download = `dom-dom-backup-${date}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -214,7 +207,7 @@ function DataButtons({ collapsed }: { collapsed: boolean }) {
       const text = await file.text();
       try {
         const parsed = JSON.parse(text);
-        if (parsed.version !== 1) {
+        if (!parsed.version || parsed.version < 1) {
           toast.error('ملف غير صالح - إصدار غير مدعوم');
           return;
         }
@@ -234,15 +227,18 @@ function DataButtons({ collapsed }: { collapsed: boolean }) {
         const data = JSON.parse(pendingImportData);
         const state = useAppStore.getState();
         const merged = {
-          tools: [...state.tools, ...data.tools],
-          notes: [...state.notes, ...data.notes],
-          prompts: [...state.prompts, ...data.prompts],
-          projects: [...state.projects, ...data.projects],
+          tools: [...state.tools, ...(data.tools || [])],
+          notes: [...state.notes, ...(data.notes || [])],
+          prompts: [...state.prompts, ...(data.prompts || [])],
+          projects: [...state.projects, ...(data.projects || [])],
+          codes: [...state.codes, ...(data.codes || [])],
+          files: [...(state.files || []), ...(data.files || [])],
+          tips: [...state.tips, ...(data.tips || [])],
         };
         const mergedJson = JSON.stringify({ ...data, ...merged });
         const success = state.importData(mergedJson);
         if (success) {
-          toast.success(`تم دمج البيانات بنجاح (${data.tools.length + data.notes.length + data.prompts.length + data.projects.length} عنصر)`);
+          toast.success(`تم دمج البيانات بنجاح (${(data.tools || []).length + (data.notes || []).length + (data.prompts || []).length + (data.projects || []).length + (data.codes || []).length + (data.files || []).length + (data.tips || []).length} عنصر)`);
         }
       } catch {
         toast.error('حدث خطأ أثناء دمج البيانات');

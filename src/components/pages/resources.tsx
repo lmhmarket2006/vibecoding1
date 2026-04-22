@@ -8,18 +8,15 @@ import {
   Plug,
   ExternalLink,
   Sparkles,
-  Cpu,
-  Database,
-  Palette,
-  GitBranch,
-  Server,
   BookOpen,
+  GitBranch,
   Globe,
-  Layers,
-  Workflow,
-  Zap,
-  BarChart3,
+  Search,
+  FileCode,
+  Layout,
+  CreditCard,
   MessageCircle,
+  Box,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
@@ -48,41 +45,34 @@ const resourceCategories: ResourceCategory[] = [
     gradientIcon: 'from-purple-500/20 to-purple-500/5 text-purple-400',
     resources: [
       {
-        name: 'LangChain',
-        description:
-          'إطار عمل لبناء تطبيقات مع نماذج اللغة الكبيرة (LLMs)',
-        url: 'https://langchain.com',
-        icon: <Layers className="h-4 w-4" />,
-      },
-      {
-        name: 'LlamaIndex',
-        description: 'إطار عمل لربط البيانات المخصصة مع نماذج اللغة',
-        url: 'https://llamaindex.ai',
-        icon: <Database className="h-4 w-4" />,
-      },
-      {
         name: 'OpenAI API',
-        description: 'واجهة برمجة تطبيقات OpenAI للوصول إلى GPT وDALL-E',
+        description: 'واجهة برمجة GPT و DALL-E و Whisper',
         url: 'https://platform.openai.com',
         icon: <Sparkles className="h-4 w-4" />,
       },
       {
         name: 'Hugging Face',
-        description: 'منصة لتبادل النماذج ومجموعات البيانات المفتوحة',
+        description: 'منصة النماذج المفتوحة المصدر',
         url: 'https://huggingface.co',
-        icon: <Cpu className="h-4 w-4" />,
+        icon: <Box className="h-4 w-4" />,
       },
       {
-        name: 'Vercel AI SDK',
-        description: 'مجموعة أدوات لبناء تطبيقات ذكاء اصطناعي مع Next.js',
-        url: 'https://sdk.vercel.ai',
-        icon: <Zap className="h-4 w-4" />,
+        name: 'LangChain',
+        description: 'إطار بناء تطبيقات LLM',
+        url: 'https://langchain.com',
+        icon: <Globe className="h-4 w-4" />,
       },
       {
-        name: 'AutoGen',
-        description: 'إطار عمل من مايكروسوفت لبناء وكلاء ذكاء اصطناعي متعددين',
-        url: 'https://github.com/microsoft/autogen',
-        icon: <Workflow className="h-4 w-4" />,
+        name: 'TensorFlow',
+        description: 'مكتبة التعلم العميق من Google',
+        url: 'https://tensorflow.org',
+        icon: <Brain className="h-4 w-4" />,
+      },
+      {
+        name: 'Stable Diffusion',
+        description: 'نماذج توليد الصور',
+        url: 'https://stability.ai',
+        icon: <FileCode className="h-4 w-4" />,
       },
     ],
   },
@@ -94,53 +84,40 @@ const resourceCategories: ResourceCategory[] = [
     gradientIcon: 'from-emerald-500/20 to-emerald-500/5 text-emerald-400',
     resources: [
       {
-        name: 'GitHub Copilot',
-        description:
-          'مساعد برمجي ذكي يعمل داخل المحرر لتوليد الكود تلقائياً',
-        url: 'https://github.com/features/copilot',
-        icon: <Sparkles className="h-4 w-4" />,
+        name: 'GitHub',
+        description: 'إدارة الكود المصدري والتعاون',
+        url: 'https://github.com',
+        icon: <GitBranch className="h-4 w-4" />,
       },
       {
-        name: 'Cursor',
-        description: 'محرر كود ذكي مدعوم بالذكاء الاصطناعي مبني على VS Code',
-        url: 'https://cursor.sh',
+        name: 'VS Code',
+        description: 'أفضل محرر أكواد',
+        url: 'https://code.visualstudio.com',
         icon: <Code2 className="h-4 w-4" />,
       },
       {
-        name: 'Vercel',
-        description: 'منصة لاستضافة ونشر تطبيقات الويب بسهولة',
-        url: 'https://vercel.com',
-        icon: <Globe className="h-4 w-4" />,
+        name: 'Stack Overflow',
+        description: 'أكبر مجتمع أسئلة وأجوبة',
+        url: 'https://stackoverflow.com',
+        icon: <MessageCircle className="h-4 w-4" />,
       },
       {
-        name: 'Supabase',
-        description: 'بديل مفتوح المصدر لـ Firebase مع قاعدة بيانات PostgreSQL',
-        url: 'https://supabase.com',
-        icon: <Database className="h-4 w-4" />,
+        name: 'MDN Web Docs',
+        description: 'التوثيق الرسمي للويب',
+        url: 'https://developer.mozilla.org',
+        icon: <BookOpen className="h-4 w-4" />,
       },
       {
-        name: 'Prisma',
-        description: 'ORM حديث لقواعد البيانات يدعم TypeScript',
-        url: 'https://prisma.io',
-        icon: <Layers className="h-4 w-4" />,
+        name: 'Can I Use',
+        description: 'توافقية المتصفحات',
+        url: 'https://caniuse.com',
+        icon: <Search className="h-4 w-4" />,
       },
       {
-        name: 'Framer Motion',
-        description: 'مكتبة حركات وأنيميشن لـ React',
-        url: 'https://www.framer.com/motion/',
-        icon: <Palette className="h-4 w-4" />,
-      },
-      {
-        name: 'shadcn/ui',
-        description: 'مجموعة مكونات UI قابلة لإعادة الاستخدام مبنية على Radix',
-        url: 'https://ui.shadcn.com',
-        icon: <Palette className="h-4 w-4" />,
-      },
-      {
-        name: 'Tailwind CSS',
-        description: 'إطار عمل CSS للأدوات المبني على فلسفة utility-first',
-        url: 'https://tailwindcss.com',
-        icon: <Palette className="h-4 w-4" />,
+        name: 'npm',
+        description: 'مدير حزم Node.js',
+        url: 'https://npmjs.com',
+        icon: <Box className="h-4 w-4" />,
       },
     ],
   },
@@ -152,85 +129,79 @@ const resourceCategories: ResourceCategory[] = [
     gradientIcon: 'from-amber-500/20 to-amber-500/5 text-amber-400',
     resources: [
       {
-        name: 'DeepLearning.AI',
-        description: 'دورات تعليمية في الذكاء الاصطناعي من أندرو نغ',
-        url: 'https://www.deeplearning.ai',
-        icon: <GraduationCap className="h-4 w-4" />,
+        name: 'freeCodeCamp',
+        description: 'تعلم البرمجة مجاناً',
+        url: 'https://freecodecamp.org',
+        icon: <Layout className="h-4 w-4" />,
       },
       {
-        name: 'Fast.ai',
-        description: 'دورة مجانية وعملية لتعلم التعلم العميق',
-        url: 'https://fast.ai',
-        icon: <Zap className="h-4 w-4" />,
+        name: 'Frontend Mentor',
+        description: 'مشاريع تدريبية للواجهات',
+        url: 'https://frontendmentor.io',
+        icon: <Code2 className="h-4 w-4" />,
       },
       {
-        name: 'Prompt Engineering Guide',
-        description: 'دليل شامل لهندسة المطالبات لتطبيقات الذكاء الاصطناعي',
-        url: 'https://www.promptingguide.ai',
-        icon: <MessageCircle className="h-4 w-4" />,
+        name: 'JavaScript.info',
+        description: 'تعلم JavaScript بالتفصيل',
+        url: 'https://javascript.info',
+        icon: <FileCode className="h-4 w-4" />,
       },
       {
-        name: 'Next.js Documentation',
-        description: 'التوثيق الرسمي لإطار عمل Next.js',
-        url: 'https://nextjs.org/docs',
+        name: 'CSS-Tricks',
+        description: 'نصائح وأكواد CSS',
+        url: 'https://css-tricks.com',
+        icon: <Layout className="h-4 w-4" />,
+      },
+      {
+        name: 'Roadmap.sh',
+        description: 'خرائط تعلم شاملة',
+        url: 'https://roadmap.sh',
         icon: <BookOpen className="h-4 w-4" />,
       },
       {
-        name: 'MDN Web Docs',
-        description: 'التوثيق الشامل لتقنيات الويب من Mozilla',
-        url: 'https://developer.mozilla.org',
-        icon: <BookOpen className="h-4 w-4" />,
-      },
-      {
-        name: 'arXiv',
-        description: 'أرشيف أوراق البحث العلمي في مجال الحوسبة والذكاء الاصطناعي',
-        url: 'https://arxiv.org',
-        icon: <BarChart3 className="h-4 w-4" />,
+        name: 'YouTube Traversy Media',
+        description: 'دورات مجانية',
+        url: 'https://youtube.com/traversymedia',
+        icon: <Globe className="h-4 w-4" />,
       },
     ],
   },
   {
     id: 'apis',
     title: 'واجهات برمجة',
-    description: 'APIs مفيدة لبناء تطبيقات ذكية ومتطورة',
+    description: 'APIs مفيدة لبناء تطبيقات قوية ومتطورة',
     icon: <Plug className="h-5 w-5" />,
     gradientIcon: 'from-sky-500/20 to-sky-500/5 text-sky-400',
     resources: [
       {
-        name: 'Google AI Studio',
-        description: 'منصة Google للتجربة مع نماذج Gemini',
-        url: 'https://makersuite.google.com',
-        icon: <Sparkles className="h-4 w-4" />,
+        name: 'RapidAPI',
+        description: 'سوق واجهات برمجة',
+        url: 'https://rapidapi.com',
+        icon: <Plug className="h-4 w-4" />,
       },
       {
-        name: 'Anthropic API',
-        description: 'واجهة برمجة Claude من شركة Anthropic',
-        url: 'https://anthropic.com/api',
-        icon: <Cpu className="h-4 w-4" />,
+        name: 'REST API Tutorial',
+        description: 'تعلم REST APIs',
+        url: 'https://restfulapi.net',
+        icon: <BookOpen className="h-4 w-4" />,
       },
       {
-        name: 'Replicate',
-        description: 'منصة لتشغيل النماذج مفتوحة المصدر عبر API',
-        url: 'https://replicate.com',
-        icon: <Server className="h-4 w-4" />,
+        name: 'Postman Learning',
+        description: 'تعلم اختبار APIs',
+        url: 'https://learning.postman.com',
+        icon: <Search className="h-4 w-4" />,
       },
       {
-        name: 'Pinecone',
-        description: 'قاعدة بيانات متجهات للبحث الدلالي والتطبيقات الذكية',
-        url: 'https://pinecone.io',
-        icon: <Database className="h-4 w-4" />,
+        name: 'GraphQL',
+        description: 'بديل REST للبيانات',
+        url: 'https://graphql.org',
+        icon: <Globe className="h-4 w-4" />,
       },
       {
-        name: 'Stripe',
-        description: 'واجهة برمجة للمدفوعات الإلكترونية عبر الإنترنت',
-        url: 'https://stripe.com',
-        icon: <Workflow className="h-4 w-4" />,
-      },
-      {
-        name: 'Resend',
-        description: 'خدمة إرسال البريد الإلكتروني للمطورين',
-        url: 'https://resend.com',
-        icon: <MessageCircle className="h-4 w-4" />,
+        name: 'Stripe API',
+        description: 'واجهة الدفع',
+        url: 'https://stripe.com/docs/api',
+        icon: <CreditCard className="h-4 w-4" />,
       },
     ],
   },
@@ -263,7 +234,7 @@ export function ResourcesPage() {
           المصادر والموارد
         </h1>
         <p className="text-muted-foreground text-sm mt-1">
-          مجموعة مختارة من أفضل الموارد والأدوات لمطوري الذكاء الاصطناعي
+          مجموعة مختارة من أفضل الموارد والأدوات لمطوري الويب
         </p>
       </div>
 
@@ -315,6 +286,14 @@ export function ResourcesPage() {
                   <p className="text-muted-foreground text-xs mt-2 leading-relaxed">
                     {resource.description}
                   </p>
+                  <div className="mt-3">
+                    <Badge
+                      variant="secondary"
+                      className="text-[10px] px-2 py-0.5"
+                    >
+                      {category.title}
+                    </Badge>
+                  </div>
                 </motion.a>
               ))}
             </div>
