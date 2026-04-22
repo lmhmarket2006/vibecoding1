@@ -54,30 +54,34 @@ import { Separator } from '@/components/ui/separator';
 
 const statusConfig: Record<
   Project['status'],
-  { label: string; color: string; bgColor: string; progress: number }
+  { label: string; color: string; bgColor: string; gradientBg: string; progress: number }
 > = {
   planning: {
     label: 'تخطيط',
     color: 'text-blue-400',
     bgColor: 'bg-blue-500/15 border-blue-500/20',
+    gradientBg: 'from-blue-500/20 to-blue-600/5',
     progress: 10,
   },
   'in-progress': {
     label: 'قيد التنفيذ',
-    color: 'text-yellow-400',
-    bgColor: 'bg-yellow-500/15 border-yellow-500/20',
+    color: 'text-amber-400',
+    bgColor: 'bg-amber-500/15 border-amber-500/20',
+    gradientBg: 'from-amber-500/20 to-orange-500/5',
     progress: 50,
   },
   completed: {
     label: 'مكتمل',
-    color: 'text-green-400',
-    bgColor: 'bg-green-500/15 border-green-500/20',
+    color: 'text-emerald-400',
+    bgColor: 'bg-emerald-500/15 border-emerald-500/20',
+    gradientBg: 'from-emerald-500/20 to-green-500/5',
     progress: 100,
   },
   'on-hold': {
     label: 'متوقف',
     color: 'text-red-400',
     bgColor: 'bg-red-500/15 border-red-500/20',
+    gradientBg: 'from-red-500/20 to-red-600/5',
     progress: 25,
   },
 };
@@ -182,13 +186,17 @@ export function ProjectDetailPage() {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
         >
+          <div className="flex items-center justify-center rounded-xl p-3 bg-muted/50 mb-4">
+            <FolderKanban className="h-8 w-8 text-muted-foreground/40" />
+          </div>
           <p className="text-muted-foreground">لم يتم العثور على المشروع</p>
           <Button
             variant="outline"
-            className="mt-4"
+            className="mt-4 gap-2 hover-lift"
             onClick={() => navigateTo('projects')}
           >
             <ArrowRight className="h-4 w-4" />
@@ -203,62 +211,73 @@ export function ProjectDetailPage() {
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="space-y-6 max-w-3xl mx-auto"
+      transition={{ duration: 0.3 }}
+      className="max-w-3xl mx-auto space-y-6"
     >
-      {/* Top Bar */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 shrink-0"
-            onClick={() => navigateTo('projects')}
-          >
-            <ArrowRight className="h-4 w-4" />
-          </Button>
-          <div className="glass-card rounded-full p-2 shrink-0">
-            <FolderKanban className="h-5 w-5 text-primary" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-xl font-bold truncate">{project.name}</h1>
-            <p className="text-xs text-muted-foreground">
-              {status?.label}
-            </p>
-          </div>
-        </div>
+      {/* Back Button */}
+      <motion.div whileTap={{ scale: 0.97 }}>
+        <Button
+          variant="ghost"
+          className="gap-2 text-muted-foreground hover:text-foreground transition-colors"
+          onClick={() => navigateTo('projects')}
+        >
+          <ArrowRight className="h-4 w-4" />
+          <span className="text-sm">العودة للمشاريع</span>
+        </Button>
+      </motion.div>
 
+      {/* Page Header */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.05, duration: 0.3 }}
+        className="flex items-center gap-3 mb-2"
+      >
+        <div className="flex items-center justify-center rounded-xl p-2.5 bg-primary/10">
+          <FolderKanban className="h-5 w-5 text-primary" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <h1 className="text-xl font-bold truncate">{project.name}</h1>
+          <p className="text-sm text-muted-foreground">{status?.label}</p>
+        </div>
         <div className="flex items-center gap-1 shrink-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8"
-            onClick={handleToggleFavorite}
-          >
-            <Star
-              className={`h-4 w-4 ${
-                project.isFavorite
-                  ? 'fill-yellow-500 text-yellow-500'
-                  : 'text-muted-foreground'
-              }`}
-            />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8"
-            onClick={handleOpenEdit}
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
+          <motion.div whileTap={{ scale: 0.85 }}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9"
+              onClick={handleToggleFavorite}
+            >
+              <Star
+                className={`h-4.5 w-4.5 transition-colors ${
+                  project.isFavorite
+                    ? 'fill-yellow-500 text-yellow-500'
+                    : 'text-muted-foreground'
+                }`}
+              />
+            </Button>
+          </motion.div>
+          <motion.div whileTap={{ scale: 0.9 }}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 text-muted-foreground hover:text-foreground transition-colors"
+              onClick={handleOpenEdit}
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+          </motion.div>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-destructive"
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
+              <motion.div whileTap={{ scale: 0.9 }}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 text-muted-foreground hover:text-destructive transition-colors"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </motion.div>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
@@ -280,16 +299,21 @@ export function ProjectDetailPage() {
             </AlertDialogContent>
           </AlertDialog>
         </div>
-      </div>
+      </motion.div>
 
       {/* Status & Progress */}
-      <div className="glass-card rounded-lg p-4 space-y-4">
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1, duration: 0.3 }}
+        className="glass-card premium-border rounded-xl p-5 space-y-4"
+      >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Label className="text-sm font-medium">الحالة</Label>
+            <h3 className="text-sm font-semibold text-muted-foreground">الحالة</h3>
             <Badge
               variant="outline"
-              className={`text-xs ${status?.color} ${status?.bgColor}`}
+              className={`text-xs ${status?.color} ${status?.bgColor} border`}
             >
               {status?.label}
             </Badge>
@@ -311,100 +335,145 @@ export function ProjectDetailPage() {
             </SelectContent>
           </Select>
         </div>
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>التقدم</span>
-            <span>{status?.progress}%</span>
+            <span className="font-medium">{status?.progress}%</span>
           </div>
-          <Progress value={status?.progress} className="h-2" />
+          <div className="relative h-2 rounded-full bg-muted/50 overflow-hidden">
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${status?.progress}%` }}
+              transition={{ duration: 0.8, ease: 'easeOut', delay: 0.3 }}
+              className={`absolute inset-y-0 right-0 rounded-full bg-gradient-to-l ${status?.gradientBg}`}
+              style={{
+                background: project.status === 'planning'
+                  ? 'linear-gradient(to left, #3b82f6, #6366f1)'
+                  : project.status === 'in-progress'
+                    ? 'linear-gradient(to left, #f59e0b, #f97316)'
+                    : project.status === 'completed'
+                      ? 'linear-gradient(to left, #10b981, #22c55e)'
+                      : 'linear-gradient(to left, #ef4444, #dc2626)',
+              }}
+            />
+          </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Description */}
       {project.description && (
-        <div className="glass-card rounded-lg p-4">
-          <h3 className="text-sm font-semibold mb-2">الوصف</h3>
-          <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15, duration: 0.3 }}
+          className="glass-card premium-border rounded-xl p-5"
+        >
+          <h3 className="text-sm font-semibold text-muted-foreground mb-3">الوصف</h3>
+          <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-wrap">
             {project.description}
           </p>
-        </div>
+        </motion.div>
       )}
 
       {/* Tools Used */}
       {project.tools.length > 0 && (
-        <div className="glass-card rounded-lg p-4">
-          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2, duration: 0.3 }}
+          className="glass-card premium-border rounded-xl p-5"
+        >
+          <h3 className="text-sm font-semibold text-muted-foreground mb-3 flex items-center gap-2">
             <Wrench className="h-4 w-4" />
             الأدوات المستخدمة
           </h3>
           <div className="flex flex-wrap gap-2">
             {project.tools.map((tool) => (
-              <Badge key={tool} variant="secondary" className="text-xs gap-1">
-                <Wrench className="h-3 w-3" />
+              <span
+                key={tool}
+                className="tag-badge hover:bg-primary/10 transition-colors cursor-default gap-1"
+              >
+                <Wrench className="h-2.5 w-2.5" />
                 {tool}
-              </Badge>
+              </span>
             ))}
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* Links */}
       {(project.githubUrl || project.vercelUrl) && (
-        <div className="glass-card rounded-lg p-4">
-          <h3 className="text-sm font-semibold mb-3">الروابط</h3>
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.25, duration: 0.3 }}
+          className="glass-card premium-border rounded-xl p-5"
+        >
+          <h3 className="text-sm font-semibold text-muted-foreground mb-3">الروابط</h3>
           <div className="flex flex-wrap gap-3">
             {project.githubUrl && (
-              <a
+              <motion.a
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-muted/50 hover:bg-muted transition-colors text-sm"
+                whileTap={{ scale: 0.97 }}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl glass-card hover-lift text-sm cursor-pointer"
               >
                 <Github className="h-4 w-4" />
                 <span>GitHub</span>
                 <ExternalLink className="h-3 w-3 text-muted-foreground" />
-              </a>
+              </motion.a>
             )}
             {project.vercelUrl && (
-              <a
+              <motion.a
                 href={project.vercelUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-muted/50 hover:bg-muted transition-colors text-sm"
+                whileTap={{ scale: 0.97 }}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl glass-card hover-lift text-sm cursor-pointer"
               >
                 <Globe className="h-4 w-4" />
                 <span>Vercel</span>
                 <ExternalLink className="h-3 w-3 text-muted-foreground" />
-              </a>
+              </motion.a>
             )}
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* Timestamps */}
-      <div className="glass-card rounded-lg p-4">
-        <h3 className="text-sm font-semibold mb-3">المعلومات</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Calendar className="h-4 w-4 shrink-0" />
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3, duration: 0.3 }}
+        className="glass-card premium-border rounded-xl p-5"
+      >
+        <h3 className="text-sm font-semibold text-muted-foreground mb-3">المعلومات</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="flex items-center gap-3 text-sm text-muted-foreground/70">
+            <div className="flex items-center justify-center rounded-lg p-2 bg-muted/50">
+              <Calendar className="h-4 w-4 shrink-0" />
+            </div>
             <div>
-              <span className="block">تاريخ الإنشاء</span>
-              <span className="text-foreground text-sm">
+              <span className="block text-xs text-muted-foreground/50 mb-0.5">تاريخ الإنشاء</span>
+              <span className="text-foreground/90 text-sm">
                 {formatDate(project.createdAt)}
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Clock className="h-4 w-4 shrink-0" />
+          <div className="flex items-center gap-3 text-sm text-muted-foreground/70">
+            <div className="flex items-center justify-center rounded-lg p-2 bg-muted/50">
+              <Clock className="h-4 w-4 shrink-0" />
+            </div>
             <div>
-              <span className="block">آخر تحديث</span>
-              <span className="text-foreground text-sm">
+              <span className="block text-xs text-muted-foreground/50 mb-0.5">آخر تحديث</span>
+              <span className="text-foreground/90 text-sm">
                 {formatDate(project.updatedAt)}
               </span>
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Edit Project Dialog */}
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>

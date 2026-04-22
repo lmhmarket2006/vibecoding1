@@ -76,11 +76,13 @@ function SidebarContent({
       {/* Branding */}
       <div
         className={cn(
-          'flex items-center h-14 px-4 shrink-0 border-b border-border/50',
-          collapsed ? 'justify-center' : 'gap-2'
+          'flex items-center h-14 px-4 shrink-0 relative',
+          collapsed ? 'justify-center' : 'gap-2.5'
         )}
       >
-        <Sparkles className="h-5 w-5 text-primary shrink-0" />
+        <motion.div whileHover={{ rotate: 15 }} transition={{ duration: 0.3 }}>
+          <Sparkles className="h-5 w-5 text-primary shrink-0" />
+        </motion.div>
         <AnimatePresence>
           {!collapsed && (
             <motion.span
@@ -110,12 +112,12 @@ function SidebarContent({
                   onItemClick?.();
                 }}
                 className={cn(
-                  'w-full flex items-center rounded-lg text-sm font-medium transition-all duration-200',
+                  'w-full flex items-center rounded-lg text-sm font-medium transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]',
                   collapsed
                     ? 'justify-center h-10 w-10 mx-auto'
                     : 'gap-3 px-3 py-2',
                   isActive
-                    ? 'sidebar-active bg-accent text-accent-foreground'
+                    ? 'sidebar-active bg-accent text-accent-foreground shadow-sm'
                     : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
                 )}
               >
@@ -460,8 +462,10 @@ export function Sidebar() {
       initial={false}
       animate={{ width: sidebarOpen ? 240 : 64 }}
       transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
-      className="hidden md:flex flex-col h-full border-l border-border/50 glass shrink-0 overflow-hidden"
+      className="hidden md:flex flex-col h-full shrink-0 overflow-hidden relative"
     >
+      <div className="absolute inset-0 bg-gradient-to-b from-primary/[0.03] to-transparent pointer-events-none" />
+      <div className="absolute inset-y-0 left-0 w-px bg-border/30 pointer-events-none" />
       <SidebarContent collapsed={!sidebarOpen} />
     </motion.aside>
   );

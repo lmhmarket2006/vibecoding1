@@ -78,7 +78,7 @@ export function AppShell() {
 
   return (
     <TooltipProvider delayDuration={300}>
-      <div className="flex h-screen overflow-hidden">
+      <div className="flex h-screen overflow-hidden main-content-layer">
         {/* Sidebar */}
         <Sidebar />
 
@@ -98,7 +98,8 @@ export function AppShell() {
         {/* Main content area */}
         <main className="flex-1 flex flex-col overflow-hidden">
           {/* Top bar */}
-          <header className="h-14 border-b border-border/50 glass flex items-center justify-between px-4 md:px-6 shrink-0 z-30">
+          <header className="h-14 glass flex items-center justify-between px-4 md:px-6 shrink-0 z-30 relative">
+            <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border/50 to-transparent" />
             <div className="flex items-center gap-3">
               <Button
                 variant="ghost"
@@ -120,7 +121,7 @@ export function AppShell() {
               <Button
                 variant="outline"
                 size="sm"
-                className="hidden sm:flex items-center gap-2 text-muted-foreground h-8 px-3 w-64 justify-start"
+                className="hidden sm:flex items-center gap-2 text-muted-foreground h-9 px-4 w-72 justify-start glass hover:bg-accent/30 transition-all duration-300"
                 onClick={() => setSearchOpen(true)}
               >
                 <Search className="h-3.5 w-3.5" />
@@ -142,18 +143,20 @@ export function AppShell() {
               {mounted && (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8"
-                      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                    >
-                      {theme === 'dark' ? (
-                        <Sun className="h-4 w-4" />
-                      ) : (
-                        <Moon className="h-4 w-4" />
-                      )}
-                    </Button>
+                    <motion.div whileTap={{ rotate: 180 }} transition={{ duration: 0.3 }}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 rounded-full"
+                        onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                      >
+                        {theme === 'dark' ? (
+                          <Sun className="h-4 w-4" />
+                        ) : (
+                          <Moon className="h-4 w-4" />
+                        )}
+                      </Button>
+                    </motion.div>
                   </TooltipTrigger>
                   <TooltipContent>
                     {theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
@@ -164,14 +167,14 @@ export function AppShell() {
           </header>
 
           {/* Page content */}
-          <div className="flex-1 overflow-auto p-4 md:p-6">
+          <div className="flex-1 overflow-auto p-4 md:p-6 relative">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentPage}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.2, ease: 'easeOut' }}
+                initial={{ opacity: 0, y: 12, scale: 0.995 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.995 }}
+                transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
                 className="page-transition h-full"
               >
                 {renderPage()}

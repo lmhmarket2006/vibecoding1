@@ -35,6 +35,7 @@ interface ResourceCategory {
   title: string;
   description: string;
   icon: React.ReactNode;
+  gradientIcon: string;
   resources: Resource[];
 }
 
@@ -44,6 +45,7 @@ const resourceCategories: ResourceCategory[] = [
     title: 'أطر عمل الذكاء الاصطناعي',
     description: 'أشهر أطر وأدوات الذكاء الاصطناعي للمطورين',
     icon: <Brain className="h-5 w-5" />,
+    gradientIcon: 'from-purple-500/20 to-purple-500/5 text-purple-400',
     resources: [
       {
         name: 'LangChain',
@@ -89,6 +91,7 @@ const resourceCategories: ResourceCategory[] = [
     title: 'أدوات التطوير',
     description: 'أدوات ضرورية لتحسين سير عمل التطوير',
     icon: <Code2 className="h-5 w-5" />,
+    gradientIcon: 'from-emerald-500/20 to-emerald-500/5 text-emerald-400',
     resources: [
       {
         name: 'GitHub Copilot',
@@ -146,6 +149,7 @@ const resourceCategories: ResourceCategory[] = [
     title: 'مصادر تعلم',
     description: 'موارد ومنصات للتعلم والتطوير المستمر',
     icon: <GraduationCap className="h-5 w-5" />,
+    gradientIcon: 'from-amber-500/20 to-amber-500/5 text-amber-400',
     resources: [
       {
         name: 'DeepLearning.AI',
@@ -190,6 +194,7 @@ const resourceCategories: ResourceCategory[] = [
     title: 'واجهات برمجة',
     description: 'APIs مفيدة لبناء تطبيقات ذكية ومتطورة',
     icon: <Plug className="h-5 w-5" />,
+    gradientIcon: 'from-sky-500/20 to-sky-500/5 text-sky-400',
     resources: [
       {
         name: 'Google AI Studio',
@@ -251,8 +256,10 @@ export function ResourcesPage() {
     <div className="page-transition space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <Sparkles className="h-6 w-6 text-primary" />
+        <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
+          <div className="flex items-center justify-center rounded-xl p-2 bg-primary/10">
+            <Sparkles className="h-5 w-5 text-primary" />
+          </div>
           المصادر والموارد
         </h1>
         <p className="text-muted-foreground text-sm mt-1">
@@ -269,27 +276,33 @@ export function ResourcesPage() {
       >
         {resourceCategories.map((category) => (
           <motion.section key={category.id} variants={itemVariants}>
-            <div className="mb-4">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-primary">{category.icon}</span>
-                <h2 className="text-lg font-semibold">{category.title}</h2>
+            {/* Category Header with decorative lines */}
+            <div className="flex items-center gap-3 mb-4">
+              <div className="h-px flex-1 bg-gradient-to-r from-border to-transparent" />
+              <div className="flex items-center gap-2">
+                <div className={`flex items-center justify-center rounded-lg p-1.5 bg-gradient-to-br ${category.gradientIcon}`}>
+                  {category.icon}
+                </div>
+                <div>
+                  <h2 className="text-sm font-semibold">{category.title}</h2>
+                  <p className="text-xs text-muted-foreground">{category.description}</p>
+                </div>
               </div>
-              <p className="text-muted-foreground text-sm">
-                {category.description}
-              </p>
+              <div className="h-px flex-1 bg-gradient-to-l from-border to-transparent" />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {category.resources.map((resource) => (
-                <a
+                <motion.a
                   key={resource.url}
                   href={resource.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="glass-card rounded-xl p-4 block hover:scale-[1.02] transition-transform"
+                  className="glass-card premium-border rounded-xl p-4 block hover-lift"
+                  whileTap={{ scale: 0.98 }}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-2 flex-shrink-0">
+                    <div className="flex items-center gap-2.5 flex-shrink-0">
                       <span className="text-muted-foreground">
                         {resource.icon}
                       </span>
@@ -297,12 +310,12 @@ export function ResourcesPage() {
                         {resource.name}
                       </h3>
                     </div>
-                    <ExternalLink className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                    <ExternalLink className="h-4 w-4 text-muted-foreground/50 flex-shrink-0" />
                   </div>
                   <p className="text-muted-foreground text-xs mt-2 leading-relaxed">
                     {resource.description}
                   </p>
-                </a>
+                </motion.a>
               ))}
             </div>
           </motion.section>

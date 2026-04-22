@@ -174,8 +174,10 @@ export function ToolsPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Wrench className="h-6 w-6 text-primary" />
+          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
+            <div className="flex items-center justify-center rounded-xl p-2 bg-primary/10">
+              <Wrench className="h-5 w-5 text-primary" />
+            </div>
             الأدوات
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
@@ -185,10 +187,12 @@ export function ToolsPage() {
 
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
-            <Button onClick={() => handleOpenDialog()} className="gap-2">
-              <Plus className="h-4 w-4" />
-              إضافة أداة جديدة
-            </Button>
+            <motion.div whileTap={{ scale: 0.97 }}>
+              <Button onClick={() => handleOpenDialog()} className="gap-2">
+                <Plus className="h-4 w-4" />
+                إضافة أداة جديدة
+              </Button>
+            </motion.div>
           </DialogTrigger>
           <DialogContent className="max-w-lg">
             <DialogHeader>
@@ -320,12 +324,12 @@ export function ToolsPage() {
       {/* Search & Filter */}
       <div className="space-y-4">
         <div className="relative">
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="البحث في الأدوات..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pr-10"
+            className="pr-10 glass-card"
           />
         </div>
 
@@ -334,7 +338,7 @@ export function ToolsPage() {
             <Badge
               key={cat}
               variant={activeCategory === cat ? 'default' : 'outline'}
-              className="cursor-pointer transition-colors"
+              className="cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95"
               onClick={() => setActiveCategory(cat)}
             >
               {cat}
@@ -352,12 +356,19 @@ export function ToolsPage() {
             exit={{ opacity: 0, y: -20 }}
             className="flex flex-col items-center justify-center py-20 text-center"
           >
-            <Wrench className="h-16 w-16 text-muted-foreground/30 mb-4" />
-            <p className="text-lg text-muted-foreground">
+            <div className="rounded-2xl bg-muted/30 p-4 mb-4">
+              <Wrench className="h-10 w-10 text-muted-foreground/40" />
+            </div>
+            <p className="text-lg text-muted-foreground font-medium">
               {tools.length === 0
                 ? 'لا توجد أدوات بعد'
                 : 'لا توجد نتائج مطابقة'}
             </p>
+            {tools.length === 0 && (
+              <p className="text-sm text-muted-foreground/60 mt-1">
+                أضف أول أداة لتبدأ
+              </p>
+            )}
             {tools.length === 0 && (
               <Button
                 variant="outline"
@@ -380,7 +391,7 @@ export function ToolsPage() {
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.2 }}
               >
-                <div className="glass-card rounded-xl p-4 h-full flex flex-col gap-3 relative group">
+                <div className="glass-card premium-border rounded-xl p-4 h-full flex flex-col gap-3 relative group hover-lift">
                   {/* Actions row */}
                   <div className="flex items-start justify-between">
                     <Badge variant="secondary" className="text-xs">

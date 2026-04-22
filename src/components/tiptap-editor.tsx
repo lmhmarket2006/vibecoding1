@@ -10,6 +10,7 @@ import { createLowlight, all } from 'lowlight';
 
 const lowlight = createLowlight(all);
 import { useEffect } from 'react';
+import { motion } from 'framer-motion';
 import {
   Bold,
   Italic,
@@ -39,25 +40,27 @@ interface ToolbarButtonProps {
 
 function ToolbarButton({ onClick, isActive = false, children, title }: ToolbarButtonProps) {
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className={cn(
-        'h-8 w-8 shrink-0',
-        isActive && 'bg-primary/20 text-primary'
-      )}
-      onClick={onClick}
-      title={title}
-      type="button"
-    >
-      {children}
-    </Button>
+    <motion.div whileTap={{ scale: 0.92 }}>
+      <Button
+        variant="ghost"
+        size="icon"
+        className={cn(
+          'h-8 w-8 shrink-0 hover:bg-accent/60 active:scale-95 transition-colors',
+          isActive && 'bg-primary/15 text-primary hover:bg-primary/20'
+        )}
+        onClick={onClick}
+        title={title}
+        type="button"
+      >
+        {children}
+      </Button>
+    </motion.div>
   );
 }
 
 function EditorToolbar({ editor }: { editor: Editor }) {
   return (
-    <div className="glass flex items-center gap-1 px-2 py-1.5 flex-wrap shrink-0 border-b border-border/50">
+    <div className="glass flex items-center gap-0.5 px-2 py-1.5 flex-wrap shrink-0 rounded-t-xl border-b border-border/30">
       {/* Formatting group */}
       <ToolbarButton
         onClick={() => editor.chain().focus().toggleBold().run()}
@@ -83,7 +86,7 @@ function EditorToolbar({ editor }: { editor: Editor }) {
         <Strikethrough className="h-4 w-4" />
       </ToolbarButton>
 
-      <Separator orientation="vertical" className="h-6 mx-1" />
+      <Separator orientation="vertical" className="h-5 mx-1 opacity-50" />
 
       {/* Headings group */}
       <ToolbarButton
@@ -110,7 +113,7 @@ function EditorToolbar({ editor }: { editor: Editor }) {
         <Heading3 className="h-4 w-4" />
       </ToolbarButton>
 
-      <Separator orientation="vertical" className="h-6 mx-1" />
+      <Separator orientation="vertical" className="h-5 mx-1 opacity-50" />
 
       {/* Lists group */}
       <ToolbarButton
@@ -129,7 +132,7 @@ function EditorToolbar({ editor }: { editor: Editor }) {
         <ListOrdered className="h-4 w-4" />
       </ToolbarButton>
 
-      <Separator orientation="vertical" className="h-6 mx-1" />
+      <Separator orientation="vertical" className="h-5 mx-1 opacity-50" />
 
       {/* Block elements group */}
       <ToolbarButton
@@ -155,7 +158,7 @@ function EditorToolbar({ editor }: { editor: Editor }) {
         <SeparatorHorizontal className="h-4 w-4" />
       </ToolbarButton>
 
-      <Separator orientation="vertical" className="h-6 mx-1" />
+      <Separator orientation="vertical" className="h-5 mx-1 opacity-50" />
 
       {/* Undo/Redo group */}
       <ToolbarButton
@@ -220,22 +223,23 @@ export function TiptapEditor({ content, onChange, placeholder }: TiptapEditorPro
 
   if (!editor) {
     return (
-      <div className="glass-card rounded-lg overflow-hidden animate-pulse">
-        <div className="h-12 bg-muted/20" />
-        <div className="p-4 space-y-3">
-          <div className="h-4 bg-muted/20 rounded w-3/4" />
-          <div className="h-4 bg-muted/20 rounded w-1/2" />
-          <div className="h-4 bg-muted/20 rounded w-2/3" />
+      <div className="glass-card rounded-xl overflow-hidden">
+        <div className="h-11 skeleton-shimmer rounded-t-xl" />
+        <div className="p-5 space-y-3">
+          <div className="h-4 skeleton-shimmer rounded w-3/4" />
+          <div className="h-4 skeleton-shimmer rounded w-1/2" />
+          <div className="h-4 skeleton-shimmer rounded w-2/3" />
+          <div className="h-4 skeleton-shimmer rounded w-5/6" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="glass-card rounded-lg overflow-hidden flex flex-col">
+    <div className="glass-card rounded-xl overflow-hidden flex flex-col">
       <EditorToolbar editor={editor} />
       {/* Editor content */}
-      <div className="tiptap-editor flex-1 overflow-auto">
+      <div className="tiptap-editor premium-border rounded-b-xl flex-1 overflow-auto">
         <EditorContent editor={editor} />
       </div>
     </div>

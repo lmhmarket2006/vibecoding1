@@ -49,27 +49,31 @@ import { Label } from '@/components/ui/label';
 
 const statusConfig: Record<
   Project['status'],
-  { label: string; color: string; bgColor: string }
+  { label: string; color: string; bgColor: string; gradientBg: string }
 > = {
   planning: {
     label: 'تخطيط',
     color: 'text-blue-400',
     bgColor: 'bg-blue-500/15 border-blue-500/20',
+    gradientBg: 'from-blue-500/20 to-blue-500/5',
   },
   'in-progress': {
     label: 'قيد التنفيذ',
     color: 'text-yellow-400',
     bgColor: 'bg-yellow-500/15 border-yellow-500/20',
+    gradientBg: 'from-yellow-500/20 to-yellow-500/5',
   },
   completed: {
     label: 'مكتمل',
     color: 'text-green-400',
     bgColor: 'bg-green-500/15 border-green-500/20',
+    gradientBg: 'from-green-500/20 to-green-500/5',
   },
   'on-hold': {
     label: 'متوقف',
     color: 'text-red-400',
     bgColor: 'bg-red-500/15 border-red-500/20',
+    gradientBg: 'from-red-500/20 to-red-500/5',
   },
 };
 
@@ -182,33 +186,40 @@ export function ProjectsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">المشاريع</h1>
+          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
+            <div className="flex items-center justify-center rounded-xl p-2 bg-primary/10">
+              <FolderKanban className="h-5 w-5 text-primary" />
+            </div>
+            المشاريع
+          </h1>
           <p className="text-muted-foreground text-sm mt-1">
             {projects.length} مشروع
           </p>
         </div>
-        <Button onClick={() => setCreateDialogOpen(true)}>
-          <Plus className="h-4 w-4" />
-          <span>مشروع جديد</span>
-        </Button>
+        <motion.div whileTap={{ scale: 0.97 }}>
+          <Button onClick={() => setCreateDialogOpen(true)}>
+            <Plus className="h-4 w-4" />
+            <span>مشروع جديد</span>
+          </Button>
+        </motion.div>
       </div>
 
       {/* Status Filter Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="flex-wrap">
-          <TabsTrigger value="all" className="text-xs">
+          <TabsTrigger value="all" className="text-xs transition-all duration-200 hover:scale-105">
             الكل ({tabCounts.all})
           </TabsTrigger>
-          <TabsTrigger value="planning" className="text-xs">
+          <TabsTrigger value="planning" className="text-xs transition-all duration-200 hover:scale-105">
             تخطيط ({tabCounts.planning})
           </TabsTrigger>
-          <TabsTrigger value="in-progress" className="text-xs">
+          <TabsTrigger value="in-progress" className="text-xs transition-all duration-200 hover:scale-105">
             قيد التنفيذ ({tabCounts['in-progress']})
           </TabsTrigger>
-          <TabsTrigger value="completed" className="text-xs">
+          <TabsTrigger value="completed" className="text-xs transition-all duration-200 hover:scale-105">
             مكتمل ({tabCounts.completed})
           </TabsTrigger>
-          <TabsTrigger value="on-hold" className="text-xs">
+          <TabsTrigger value="on-hold" className="text-xs transition-all duration-200 hover:scale-105">
             متوقف ({tabCounts['on-hold']})
           </TabsTrigger>
         </TabsList>
@@ -221,18 +232,19 @@ export function ProjectsPage() {
               animate={{ opacity: 1, y: 0 }}
               className="flex flex-col items-center justify-center py-20 text-center"
             >
-              <div className="glass-card rounded-full p-4 mb-4">
-                <FolderKanban className="h-10 w-10 text-muted-foreground" />
+              <div className="rounded-2xl bg-muted/30 p-4 mb-4">
+                <FolderKanban className="h-10 w-10 text-muted-foreground/40" />
               </div>
-              <h3 className="text-lg font-medium mb-1">
+              <h3 className="text-lg font-medium mb-1 text-muted-foreground">
                 لا توجد مشاريع بعد
               </h3>
-              <p className="text-muted-foreground text-sm mb-4">
-                ابدأ بإنشاء أول مشروع لك
+              <p className="text-muted-foreground/60 text-sm mt-1">
+                أضف أول مشروع لتبدأ
               </p>
               <Button
                 onClick={() => setCreateDialogOpen(true)}
                 variant="outline"
+                className="mt-4"
               >
                 <Plus className="h-4 w-4" />
                 <span>مشروع جديد</span>
@@ -253,7 +265,7 @@ export function ProjectsPage() {
                       transition={{ duration: 0.2, delay: index * 0.03 }}
                     >
                       <div
-                        className="glass-card rounded-lg p-4 cursor-pointer h-full flex flex-col"
+                        className="glass-card premium-border rounded-xl p-4 cursor-pointer h-full flex flex-col hover-lift"
                         onClick={() => handleCardClick(project)}
                       >
                         {/* Card Header */}
@@ -319,7 +331,7 @@ export function ProjectsPage() {
                         {/* Status Badge */}
                         <Badge
                           variant="outline"
-                          className={`mb-2 text-xs ${status.color} ${status.bgColor}`}
+                          className={`mb-2 text-xs bg-gradient-to-r ${status.gradientBg} ${status.color} ${status.bgColor}`}
                         >
                           {status.label}
                         </Badge>

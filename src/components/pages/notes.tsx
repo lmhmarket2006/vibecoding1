@@ -146,38 +146,45 @@ export function NotesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">الملاحظات</h1>
+          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
+            <div className="flex items-center justify-center rounded-xl p-2 bg-primary/10">
+              <FileText className="h-5 w-5 text-primary" />
+            </div>
+            الملاحظات
+          </h1>
           <p className="text-muted-foreground text-sm mt-1">
             {notes.length} ملاحظة
           </p>
         </div>
-        <Button onClick={() => setCreateDialogOpen(true)}>
-          <Plus className="h-4 w-4" />
-          <span>ملاحظة جديدة</span>
-        </Button>
+        <motion.div whileTap={{ scale: 0.97 }}>
+          <Button onClick={() => setCreateDialogOpen(true)}>
+            <Plus className="h-4 w-4" />
+            <span>ملاحظة جديدة</span>
+          </Button>
+        </motion.div>
       </div>
 
       {/* Search and Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="البحث في الملاحظات..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pr-10"
+            className="pr-10 glass-card"
           />
         </div>
         <div className="flex gap-2 flex-wrap">
           {categories.map((cat) => (
-            <Button
+            <Badge
               key={cat}
               variant={categoryFilter === cat ? 'default' : 'outline'}
-              size="sm"
+              className="cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95"
               onClick={() => setCategoryFilter(cat)}
             >
               {cat === 'all' ? 'الكل' : cat}
-            </Button>
+            </Badge>
           ))}
         </div>
       </div>
@@ -189,14 +196,14 @@ export function NotesPage() {
           animate={{ opacity: 1, y: 0 }}
           className="flex flex-col items-center justify-center py-20 text-center"
         >
-          <div className="glass-card rounded-full p-4 mb-4">
-            <FileText className="h-10 w-10 text-muted-foreground" />
+          <div className="rounded-2xl bg-muted/30 p-4 mb-4">
+            <FileText className="h-10 w-10 text-muted-foreground/40" />
           </div>
-          <h3 className="text-lg font-medium mb-1">لا توجد ملاحظات بعد</h3>
-          <p className="text-muted-foreground text-sm mb-4">
-            ابدأ بإنشاء أول ملاحظة لك
+          <h3 className="text-lg font-medium mb-1 text-muted-foreground">لا توجد ملاحظات بعد</h3>
+          <p className="text-muted-foreground/60 text-sm mt-1">
+            أضف أول ملاحظة لتبدأ
           </p>
-          <Button onClick={() => setCreateDialogOpen(true)} variant="outline">
+          <Button onClick={() => setCreateDialogOpen(true)} variant="outline" className="mt-4">
             <Plus className="h-4 w-4" />
             <span>ملاحظة جديدة</span>
           </Button>
@@ -214,7 +221,7 @@ export function NotesPage() {
                 transition={{ duration: 0.2, delay: index * 0.03 }}
               >
                 <div
-                  className="glass-card rounded-lg p-4 cursor-pointer h-full flex flex-col"
+                  className="glass-card premium-border rounded-xl p-4 cursor-pointer h-full flex flex-col hover-lift"
                   onClick={() => handleCardClick(note)}
                 >
                   {/* Card Header */}

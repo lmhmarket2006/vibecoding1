@@ -9,7 +9,6 @@ import {
   FolderKanban,
   Star,
   Plus,
-  ArrowLeft,
   Sparkles,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -85,16 +84,23 @@ function StatCard({
 }) {
   return (
     <motion.div variants={itemVariants}>
-      <Card className="glass-card overflow-hidden relative group">
+      <Card className="glass-card premium-border overflow-hidden relative group">
         <CardContent className="p-5">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs text-muted-foreground font-medium mb-1">{label}</p>
-              <p className="text-3xl font-bold tracking-tight">{count}</p>
+              <motion.p
+                className="text-3xl font-bold tracking-tight"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2, duration: 0.4 }}
+              >
+                {count}
+              </motion.p>
             </div>
             <div
               className={cn(
-                'flex items-center justify-center rounded-xl p-3 transition-all duration-300',
+                'flex items-center justify-center rounded-xl p-3 bg-gradient-to-br transition-all duration-300 group-hover:scale-110',
                 colorClass
               )}
             >
@@ -127,7 +133,7 @@ function RecentItemCard({
     <motion.div variants={itemVariants}>
       <button
         onClick={onClick}
-        className="w-full text-right glass-card rounded-xl p-4 flex items-start gap-3 transition-all duration-200 cursor-pointer group"
+        className="w-full text-right glass-card premium-border rounded-xl p-4 flex items-start gap-3 transition-all duration-200 cursor-pointer group hover-lift"
       >
         <div
           className={cn(
@@ -239,38 +245,49 @@ export function DashboardPage() {
           className="flex flex-col items-center gap-4"
         >
           <div className="rounded-2xl bg-primary/10 p-6">
-            <Sparkles className="h-12 w-12 text-primary" />
+            <motion.div
+              animate={{ y: [0, -6, 0] }}
+              transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
+            >
+              <Sparkles className="h-12 w-12 text-primary" />
+            </motion.div>
           </div>
           <div>
-            <h2 className="text-xl font-bold mb-2">مرحبًا بك في Vibe Vault!</h2>
+            <h2 className="text-2xl font-bold mb-2 bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">مرحبًا بك في Vibe Vault!</h2>
             <p className="text-muted-foreground max-w-md">
-              ابدأ بإضافة أدواتك وملاحظاتك!
+              نظامك الشخصي لإدارة الأدوات والملاحظات والمطالبات والمشاريع. ابدأ بإنشاء أول عنصر لك.
             </p>
           </div>
-          <div className="flex flex-wrap justify-center gap-3 mt-2">
-            <Button
-              onClick={() => setCurrentPage('tools')}
-              className="gap-2"
-            >
-              <Plus className="h-4 w-4" />
-              إضافة أداة
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => setCurrentPage('notes')}
-              className="gap-2"
-            >
-              <Plus className="h-4 w-4" />
-              ملاحظة جديدة
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => setCurrentPage('projects')}
-              className="gap-2"
-            >
-              <Plus className="h-4 w-4" />
-              إضافة مشروع
-            </Button>
+          <div className="flex flex-wrap justify-center gap-4 mt-2">
+            <motion.div whileTap={{ scale: 0.97 }}>
+              <Button
+                onClick={() => setCurrentPage('tools')}
+                className="gap-2 glass-card"
+              >
+                <Plus className="h-4 w-4" />
+                إضافة أداة
+              </Button>
+            </motion.div>
+            <motion.div whileTap={{ scale: 0.97 }}>
+              <Button
+                variant="outline"
+                onClick={() => setCurrentPage('notes')}
+                className="gap-2 glass-card"
+              >
+                <Plus className="h-4 w-4" />
+                ملاحظة جديدة
+              </Button>
+            </motion.div>
+            <motion.div whileTap={{ scale: 0.97 }}>
+              <Button
+                variant="outline"
+                onClick={() => setCurrentPage('projects')}
+                className="gap-2 glass-card"
+              >
+                <Plus className="h-4 w-4" />
+                إضافة مشروع
+              </Button>
+            </motion.div>
           </div>
         </motion.div>
       </div>
@@ -303,28 +320,28 @@ export function DashboardPage() {
           label="عدد الأدوات"
           count={tools.length}
           icon={Wrench}
-          colorClass="bg-chart-2/15 text-chart-2"
+          colorClass="bg-gradient-to-br from-chart-2/20 to-chart-2/5 text-chart-2"
           glowClass="bg-chart-2/30"
         />
         <StatCard
           label="الملاحظات"
           count={notes.length}
           icon={FileText}
-          colorClass="bg-chart-4/15 text-chart-4"
+          colorClass="bg-gradient-to-br from-chart-4/20 to-chart-4/5 text-chart-4"
           glowClass="bg-chart-4/30"
         />
         <StatCard
           label="المطالبات"
           count={prompts.length}
           icon={MessageSquare}
-          colorClass="bg-chart-3/15 text-chart-3"
+          colorClass="bg-gradient-to-br from-chart-3/20 to-chart-3/5 text-chart-3"
           glowClass="bg-chart-3/30"
         />
         <StatCard
           label="المشاريع"
           count={projects.length}
           icon={FolderKanban}
-          colorClass="bg-chart-5/15 text-chart-5"
+          colorClass="bg-gradient-to-br from-chart-5/20 to-chart-5/5 text-chart-5"
           glowClass="bg-chart-5/30"
         />
       </motion.div>
@@ -332,9 +349,13 @@ export function DashboardPage() {
       {/* Favorites section */}
       {recentFavorites.length > 0 && (
         <motion.section variants={itemVariants}>
-          <div className="flex items-center gap-2 mb-3">
-            <Star className="h-4 w-4 text-amber-500" />
-            <h3 className="text-base font-semibold">المفضلات الأخيرة</h3>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="h-px flex-1 bg-gradient-to-r from-border to-transparent" />
+            <h3 className="text-sm font-semibold text-muted-foreground flex items-center gap-2">
+              <Star className="h-4 w-4 text-amber-500" />
+              المفضلات الأخيرة
+            </h3>
+            <div className="h-px flex-1 bg-gradient-to-l from-border to-transparent" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {recentFavorites.map((item) => (
@@ -351,8 +372,13 @@ export function DashboardPage() {
       {/* Recent items section */}
       {recentItems.length > 0 && (
         <motion.section variants={itemVariants}>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-base font-semibold">العناصر الأخيرة</h3>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="h-px flex-1 bg-gradient-to-r from-border to-transparent" />
+            <h3 className="text-sm font-semibold text-muted-foreground flex items-center gap-2">
+              <FolderKanban className="h-4 w-4 text-primary" />
+              العناصر الأخيرة
+            </h3>
+            <div className="h-px flex-1 bg-gradient-to-l from-border to-transparent" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {recentItems.map((item) => (
@@ -368,35 +394,47 @@ export function DashboardPage() {
 
       {/* Quick actions */}
       <motion.section variants={itemVariants}>
-        <div className="flex items-center gap-2 mb-3">
-          <Plus className="h-4 w-4 text-primary" />
-          <h3 className="text-base font-semibold">إجراءات سريعة</h3>
+        <div className="flex items-center gap-3 mb-4">
+          <div className="h-px flex-1 bg-gradient-to-r from-border to-transparent" />
+          <h3 className="text-sm font-semibold text-muted-foreground flex items-center gap-2">
+            <Plus className="h-4 w-4 text-primary" />
+            إجراءات سريعة
+          </h3>
+          <div className="h-px flex-1 bg-gradient-to-l from-border to-transparent" />
         </div>
-        <div className="flex flex-wrap gap-3">
-          <Button
-            variant="outline"
-            onClick={() => setCurrentPage('tools')}
-            className="gap-2 glass-card"
-          >
-            <Wrench className="h-4 w-4" />
-            إضافة أداة
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => setCurrentPage('notes')}
-            className="gap-2 glass-card"
-          >
-            <FileText className="h-4 w-4" />
-            ملاحظة جديدة
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => setCurrentPage('projects')}
-            className="gap-2 glass-card"
-          >
-            <FolderKanban className="h-4 w-4" />
-            إضافة مشروع
-          </Button>
+        <div className="glass-card rounded-xl p-4">
+          <div className="flex flex-wrap gap-4">
+            <motion.div whileTap={{ scale: 0.97 }}>
+              <Button
+                variant="outline"
+                onClick={() => setCurrentPage('tools')}
+                className="gap-2 glass-card"
+              >
+                <Wrench className="h-4 w-4" />
+                إضافة أداة
+              </Button>
+            </motion.div>
+            <motion.div whileTap={{ scale: 0.97 }}>
+              <Button
+                variant="outline"
+                onClick={() => setCurrentPage('notes')}
+                className="gap-2 glass-card"
+              >
+                <FileText className="h-4 w-4" />
+                ملاحظة جديدة
+              </Button>
+            </motion.div>
+            <motion.div whileTap={{ scale: 0.97 }}>
+              <Button
+                variant="outline"
+                onClick={() => setCurrentPage('projects')}
+                className="gap-2 glass-card"
+              >
+                <FolderKanban className="h-4 w-4" />
+                إضافة مشروع
+              </Button>
+            </motion.div>
+          </div>
         </div>
       </motion.section>
     </motion.div>

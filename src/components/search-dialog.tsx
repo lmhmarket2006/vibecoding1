@@ -70,7 +70,7 @@ function ResultItem({
   return (
     <button
       onClick={() => onSelect(result)}
-      className="w-full flex items-start gap-3 rounded-lg p-3 text-right transition-colors hover:bg-accent/50 cursor-pointer"
+      className="w-full flex items-start gap-3 rounded-xl p-3 mx-2 text-right transition-all duration-200 hover:bg-accent/40 hover:scale-[1.01] cursor-pointer"
     >
       <div
         className={cn(
@@ -285,22 +285,22 @@ export function SearchDialog() {
 
   return (
     <Dialog open={searchOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-xl p-0 gap-0 overflow-hidden rounded-xl">
+      <DialogContent className="sm:max-w-xl p-0 gap-0 overflow-hidden rounded-2xl glass-card border-border/30">
         <DialogHeader className="sr-only">
           <DialogTitle>بحث</DialogTitle>
           <DialogDescription>بحث في جميع العناصر</DialogDescription>
         </DialogHeader>
 
         {/* Search input */}
-        <div className="flex items-center gap-2 px-4 py-3 border-b border-border/50">
-          <Search className="h-4 w-4 text-muted-foreground shrink-0" />
+        <div className="flex items-center gap-3 px-5 py-4">
+          <Search className="h-5 w-5 text-primary shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="بحث في كل شيء..."
-            className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            className="flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground/60"
           />
           {query && (
             <button

@@ -5,7 +5,6 @@ import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Star,
-  StarOff,
   Copy,
   Check,
   Pencil,
@@ -87,16 +86,24 @@ export function PromptDetailPage() {
   if (!prompt) {
     return (
       <div className="page-transition flex flex-col items-center justify-center py-20 text-center">
-        <MessageSquareText className="h-16 w-16 text-muted-foreground/30 mb-4" />
-        <p className="text-lg text-muted-foreground">لم يتم العثور على المطالبة</p>
-        <Button
-          variant="outline"
-          className="mt-4 gap-2"
-          onClick={() => navigateTo('prompts')}
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
         >
-          <ArrowRight className="h-4 w-4" />
-          العودة للمطالبات
-        </Button>
+          <div className="flex items-center justify-center rounded-xl p-3 bg-muted/50 mb-4">
+            <MessageSquareText className="h-8 w-8 text-muted-foreground/40" />
+          </div>
+          <p className="text-lg text-muted-foreground">لم يتم العثور على المطالبة</p>
+          <Button
+            variant="outline"
+            className="mt-4 gap-2 hover-lift"
+            onClick={() => navigateTo('prompts')}
+          >
+            <ArrowRight className="h-4 w-4" />
+            العودة للمطالبات
+          </Button>
+        </motion.div>
       </div>
     );
   }
@@ -171,138 +178,160 @@ export function PromptDetailPage() {
   };
 
   return (
-    <div className="page-transition space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      className="max-w-3xl mx-auto space-y-6"
+    >
       {/* Back Button */}
-      <Button
-        variant="ghost"
-        className="gap-2 text-muted-foreground"
-        onClick={() => navigateTo('prompts')}
-      >
-        <ArrowRight className="h-4 w-4" />
-        العودة للمطالبات
-      </Button>
+      <motion.div whileTap={{ scale: 0.97 }}>
+        <Button
+          variant="ghost"
+          className="gap-2 text-muted-foreground hover:text-foreground transition-colors"
+          onClick={() => navigateTo('prompts')}
+        >
+          <ArrowRight className="h-4 w-4" />
+          <span className="text-sm">العودة للمطالبات</span>
+        </Button>
+      </motion.div>
 
-      {/* Prompt Header */}
+      {/* Page Header */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="glass-card rounded-xl p-6 space-y-6"
+        transition={{ delay: 0.05, duration: 0.3 }}
+        className="flex items-center gap-3 mb-2"
       >
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div className="space-y-2 flex-1">
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold">{prompt.title}</h1>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8"
-                onClick={() => togglePromptFavorite(prompt.id)}
-              >
-                {prompt.isFavorite ? (
-                  <Star className="h-5 w-5 text-yellow-500 fill-yellow-500" />
-                ) : (
-                  <StarOff className="h-5 w-5 text-muted-foreground" />
-                )}
-              </Button>
-            </div>
-            <Badge variant="secondary">{prompt.category || 'أخرى'}</Badge>
-          </div>
-
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <Button
-              variant="outline"
-              className="gap-2"
-              onClick={handleCopy}
-            >
-              {copied ? (
-                <Check className="h-4 w-4 text-green-500" />
-              ) : (
-                <Copy className="h-4 w-4" />
-              )}
-              {copied ? 'تم النسخ' : 'نسخ المطالبة'}
-            </Button>
-            <Button
-              variant="outline"
-              className="gap-2"
-              onClick={handleOpenEdit}
-            >
-              <Pencil className="h-4 w-4" />
-              تعديل
-            </Button>
-            <Button
-              variant="destructive"
-              className="gap-2"
-              onClick={() => setDeleteOpen(true)}
-            >
-              <Trash2 className="h-4 w-4" />
-              حذف
-            </Button>
-          </div>
+        <div className="flex items-center justify-center rounded-xl p-2.5 bg-primary/10">
+          <MessageSquareText className="h-5 w-5 text-primary" />
         </div>
-
-        {/* Prompt Content */}
-        <div className="space-y-2">
-          <Label className="text-muted-foreground">المحتوى</Label>
-          <div className="glass-card rounded-lg p-4 max-h-96 overflow-y-auto">
-            <pre className="text-sm leading-relaxed whitespace-pre-wrap font-mono text-foreground">
-              {prompt.content}
-            </pre>
-          </div>
+        <div className="flex-1 min-w-0">
+          <h1 className="text-xl font-bold truncate">{prompt.title}</h1>
+          <p className="text-sm text-muted-foreground">{prompt.category || 'أخرى'}</p>
         </div>
+        <motion.div whileTap={{ scale: 0.85 }} className="shrink-0">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9"
+            onClick={() => togglePromptFavorite(prompt.id)}
+          >
+            <Star
+              className={`h-5 w-5 transition-colors ${
+                prompt.isFavorite
+                  ? 'fill-yellow-500 text-yellow-500'
+                  : 'text-muted-foreground'
+              }`}
+            />
+          </Button>
+        </motion.div>
+      </motion.div>
 
-        {/* Tags */}
+      {/* Category & Tags */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1, duration: 0.3 }}
+        className="glass-card premium-border rounded-xl p-5"
+      >
+        <h3 className="text-sm font-semibold text-muted-foreground mb-3">التصنيف والوسوم</h3>
+        <div className="flex items-center gap-2 mb-3">
+          <Badge variant="secondary">{prompt.category || 'أخرى'}</Badge>
+        </div>
         {prompt.tags.length > 0 && (
-          <div className="space-y-2">
-            <Label className="flex items-center gap-1 text-muted-foreground">
-              <Tag className="h-3.5 w-3.5" />
-              الوسوم
-            </Label>
-            <div className="flex flex-wrap gap-2">
-              {prompt.tags.map((tag) => (
-                <span key={tag} className="tag-badge">
-                  {tag}
-                </span>
-              ))}
-            </div>
+          <div className="flex flex-wrap gap-2">
+            {prompt.tags.map((tag) => (
+              <span
+                key={tag}
+                className="tag-badge hover:bg-primary/10 transition-colors cursor-default"
+              >
+                {tag}
+              </span>
+            ))}
           </div>
         )}
+      </motion.div>
 
-        {/* Timestamps */}
-        <div className="flex flex-col sm:flex-row gap-4 text-xs text-muted-foreground pt-2 border-t border-border/50">
-          <div className="flex items-center gap-1">
-            <Calendar className="h-3.5 w-3.5" />
-            <span>تاريخ الإنشاء: {formatDate(prompt.createdAt)}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Calendar className="h-3.5 w-3.5" />
-            <span>آخر تحديث: {formatDate(prompt.updatedAt)}</span>
-          </div>
+      {/* Prompt Content */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.15, duration: 0.3 }}
+        className="glass-card premium-border rounded-xl p-5"
+      >
+        <h3 className="text-sm font-semibold text-muted-foreground mb-3">المحتوى</h3>
+        <div className="bg-muted/30 rounded-lg p-4 max-h-96 overflow-y-auto border border-border/20">
+          <pre className="text-sm leading-relaxed whitespace-pre-wrap font-mono text-foreground/90">
+            {prompt.content}
+          </pre>
         </div>
       </motion.div>
 
-      {/* Copy Button - Standalone */}
+      {/* Action Buttons */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
+        transition={{ delay: 0.2, duration: 0.3 }}
+        className="flex flex-col sm:flex-row gap-3"
       >
-        <Button
-          onClick={handleCopy}
-          className="w-full gap-2 py-6 text-base"
-          variant="outline"
-        >
-          {copied ? (
-            <>
-              <Check className="h-5 w-5 text-green-500" />
-              تم النسخ بنجاح!
-            </>
-          ) : (
-            <>
-              <Copy className="h-5 w-5" />
-              نسخ المطالبة
-            </>
-          )}
-        </Button>
+        <motion.div whileTap={{ scale: 0.97 }} className="flex-1">
+          <Button
+            onClick={handleCopy}
+            className={`w-full gap-2 py-5.5 text-base hover-lift ${copied ? 'bg-green-600 hover:bg-green-600' : ''}`}
+          >
+            {copied ? (
+              <>
+                <Check className="h-4.5 w-4.5" />
+                تم النسخ بنجاح!
+              </>
+            ) : (
+              <>
+                <Copy className="h-4.5 w-4.5" />
+                نسخ المطالبة
+              </>
+            )}
+          </Button>
+        </motion.div>
+        <div className="flex gap-2">
+          <motion.div whileTap={{ scale: 0.95 }}>
+            <Button
+              variant="outline"
+              className="gap-2 glass-card hover-lift"
+              onClick={handleOpenEdit}
+            >
+              <Pencil className="h-4 w-4" />
+              <span className="hidden sm:inline">تعديل</span>
+            </Button>
+          </motion.div>
+          <motion.div whileTap={{ scale: 0.95 }}>
+            <Button
+              variant="destructive"
+              className="gap-2 glass-card"
+              onClick={() => setDeleteOpen(true)}
+            >
+              <Trash2 className="h-4 w-4" />
+              <span className="hidden sm:inline">حذف</span>
+            </Button>
+          </motion.div>
+        </div>
+      </motion.div>
+
+      {/* Updated Timestamp */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.25, duration: 0.3 }}
+        className="flex flex-col sm:flex-row gap-4 text-xs text-muted-foreground/60 pb-4"
+      >
+        <div className="flex items-center gap-1.5">
+          <Calendar className="h-3 w-3" />
+          <span>تاريخ الإنشاء: {formatDate(prompt.createdAt)}</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <Calendar className="h-3 w-3" />
+          <span>آخر تحديث: {formatDate(prompt.updatedAt)}</span>
+        </div>
       </motion.div>
 
       {/* Edit Dialog */}
@@ -435,6 +464,6 @@ export function PromptDetailPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </motion.div>
   );
 }
